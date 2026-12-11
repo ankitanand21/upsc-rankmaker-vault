@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UPSC Rank-Maker Vault &amp; Daily Study Planner</title>
+  <style>
+    /* ==================== 1. DESIGN TOKENS & THEMES ==================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --card-elev: #ffffff;
+      --input-bg: #ffffff;
+      --input-text: #0f172a;
+      --input-border: #cbd5e1;
+      --input-placeholder: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --primary-text: #3730a3;
+
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --violet-text: #5b21b6;
+
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --emerald-text: #065f46;
+
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --amber-text: #92400e;
+
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --danger-text: #9f1239;
+
+      --info: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.12);
+      --info-text: #075985;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --bottom-nav-h: 64px;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --card-elev: #151f32;
+      --input-bg: #0f172a;
+      --input-text: #f8fafc;
+      --input-border: #334155;
+      --input-placeholder: #94a3b8;
+      --border: #283548;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-text: #c7d2fe;
+
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.18);
+      --violet-text: #ddd6fe;
+
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --emerald-text: #6ee7b7;
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-text: #fcd34d;
+
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.18);
+      --danger-text: #fda4af;
+
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.18);
+      --info-text: #7dd3fc;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==================== 2. RESET & BASE ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.12s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    svg { display: block; flex-shrink: 0; pointer-events: none; }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      background-color: var(--input-bg);
+      color: var(--input-text);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input::placeholder, textarea::placeholder { color: var(--input-placeholder); opacity: 1; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    input[type="checkbox"] { width: 17px; height: 17px; min-height: 17px; padding: 0; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    textarea { resize: vertical; line-height: 1.45; }
+
+    /* ==================== 3. STICKY HEADER & NAVIGATION ==================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--emerald));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .sync-pill.cloud { background: var(--emerald-soft); color: var(--emerald-text); border-color: rgba(16,185,129,0.3); }
+    .sync-pill.saving { background: var(--info-soft); color: var(--info-text); border-color: rgba(56,189,248,0.35); }
+    .sync-pill.local { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(245,158,11,0.35); }
+    .sync-pill.error { background: var(--danger-soft); color: var(--danger-text); border-color: rgba(244,63,94,0.35); }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .sync-pill.saving .sync-dot { animation: pulse 1s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+
+    .desktop-nav {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 14px;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .dnav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -1px;
+    }
+    .dnav-btn:hover { color: var(--text); }
+    .dnav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .main-content {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 28px) 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 100;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.25);
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 2px;
+      min-height: 48px;
+    }
+    .bnav-btn.active { color: var(--primary); font-weight: 800; }
+
+    /* ==================== 4. BUTTONS, BADGES & CARDS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-sm { padding: 7px 11px; min-height: 36px; font-size: 12px; }
+    .btn-xs { padding: 5px 9px; min-height: 32px; font-size: 11.5px; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger-text); }
+    .btn-emerald-soft { background: var(--emerald-soft); color: var(--emerald-text); }
+    .btn-amber-soft { background: var(--amber-soft); color: var(--amber-text); }
+    .btn-info-soft { background: var(--info-soft); color: var(--info-text); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .icon-btn-sm { width: 32px; height: 32px; }
+    .icon-btn-danger { background: var(--danger-soft); border-color: rgba(244,63,94,0.28); color: var(--danger-text); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet-text); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-text); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-info { background: var(--info-soft); color: var(--info-text); }
+    .badge-neutral { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .view-section { display: none; flex-direction: column; gap: 14px; width: 100%; }
+    .view-section.active { display: flex; }
+
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--text); }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-track { width: 100%; height: 8px; background: var(--surface-alt); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--emerald); border-radius: var(--radius-full); transition: width 0.3s ease; }
+
+    /* ==================== 5. TAB 1: DAILY PLAN & STUDY LOG ==================== */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+    }
+    .date-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .date-pill {
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .date-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .date-input-wrap { width: 155px; flex-shrink: 0; }
+    .date-input-wrap input { min-height: 34px; padding: 5px 9px; font-size: 12.5px; font-weight: 700; }
+
+    .daily-top-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    .study-timer-display {
+      font-size: 40px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      text-align: center;
+      padding: 12px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+    }
+    .study-timer-display.running { border-color: var(--emerald); color: var(--emerald); }
+    .study-timer-display.break-mode { border-color: var(--amber); color: var(--amber); }
+
+    .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mode-pill {
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .mode-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-text); }
+
+    .subj-breakdown { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chart-box { width: 100%; overflow-x: auto; margin-top: 12px; }
+
+    .slot-list { display: flex; flex-direction: column; gap: 8px; }
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+    .slot-row.st-done { border-left: 4px solid var(--emerald); }
+    .slot-row.st-partial { border-left: 4px solid var(--amber); }
+    .slot-row.st-skipped { border-left: 4px solid var(--danger); opacity: 0.72; }
+    .slot-row.st-pending { border-left: 4px solid var(--primary); }
+    .slot-time { font-size: 11.5px; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .slot-topic { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+    .status-chip {
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .status-chip.Pending { background: var(--primary-soft); color: var(--primary-text); border-color: rgba(99,102,241,0.3); }
+    .status-chip.Done { background: var(--emerald-soft); color: var(--emerald-text); border-color: rgba(16,185,129,0.3); }
+    .status-chip.Partial { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(245,158,11,0.3); }
+    .status-chip.Skipped { background: var(--danger-soft); color: var(--danger-text); border-color: rgba(244,63,94,0.3); }
+
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .star-row { display: flex; gap: 6px; align-items: center; }
+    .star-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .star-btn.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    /* ==================== 6. VAULT, DRILL & RECALL ==================== */
+    .pill-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar > input { flex: 1 1 180px; }
+    .toolbar > select { flex: 0 1 160px; }
+
+    .vault-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .vault-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .vault-card-head {
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .vault-card-head:hover { background: var(--surface-alt); }
+    .vault-title { font-size: 15px; font-weight: 800; color: var(--text); }
+    .vault-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
+
+    .vault-card-body {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--card-elev);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vault-card-body.collapsed { display: none; }
+    .info-block { font-size: 13px; color: var(--text); }
+    .info-block strong { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 2px; }
+    .quote-box { background: var(--surface-alt); border-left: 3px solid var(--violet); padding: 9px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 13px; font-style: italic; }
+    .link-box { background: var(--primary-soft); border: 1px solid rgba(99, 102, 241, 0.28); border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12.5px; }
+    .case-box { background: var(--emerald-soft); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12.5px; }
+    .va-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow-sm); }
+    .va-content { font-size: 13.5px; background: var(--surface-alt); padding: 10px 12px; border-radius: var(--radius-sm); border-left: 3px solid var(--primary); white-space: pre-line; }
+    .card-actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+    /* Answer Drill Timer */
+    .drill-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .ring-box { position: relative; width: 204px; height: 204px; margin: 10px auto; display: flex; align-items: center; justify-content: center; }
+    .ring-svg { width: 204px; height: 204px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--surface-alt); stroke-width: 10; }
+    .ring-fg { fill: none; stroke: var(--primary); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.35s linear, stroke 0.25s; }
+    .ring-fg.overtime { stroke: var(--danger); }
+    .ring-center { position: absolute; text-align: center; }
+    .timer-digits { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .timer-status { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .timer-status.overtime { color: var(--danger); animation: pulse 1s infinite; }
+
+    .drill-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .drill-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px; text-align: center; }
+    .drill-kpi-val { font-size: 20px; font-weight: 900; }
+    .drill-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Flashcards */
+    .recall-stage { perspective: 1200px; width: 100%; max-width: 680px; margin: 0 auto; }
+    .flashcard { width: 100%; min-height: 310px; position: relative; transform-style: preserve-3d; transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .fc-front { background: linear-gradient(155deg, var(--surface), var(--surface-alt)); align-items: center; text-align: center; justify-content: center; gap: 14px; }
+    .fc-back { transform: rotateY(180deg); gap: 10px; }
+    .fc-rating-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 680px; margin: 12px auto 0 auto; }
+
+    /* ==================== 7. MODALS & TOAST ==================== */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); z-index: 160; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); width: 100%; max-width: 580px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .modal-sm { max-width: 440px; }
+    .modal-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-title { font-size: 15.5px; font-weight: 800; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
+    .modal-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-alt); }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .sync-box { background: var(--surface-alt); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    details.gas-details { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; }
+    details.gas-details summary { font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--primary-text); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    details.gas-details pre { margin-top: 8px; background: #090e1a; color: #e2e8f0; padding: 10px; border-radius: var(--radius-sm); font-size: 11px; overflow-x: auto; max-height: 220px; line-height: 1.4; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 18px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 220;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { display: inline-flex; }
+    .empty-state { text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 13px; }
+
+    @media (min-width: 860px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      .main-content { padding: 20px 18px 40px 18px; }
+      .daily-top-grid { grid-template-columns: 1fr 1fr; }
+      .vault-grid { grid-template-columns: repeat(2, 1fr); }
+      .drill-layout { grid-template-columns: 350px 1fr; align-items: start; }
+      .toast { bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">UPSC Rank-Maker &amp; Study Planner</div>
+          <div class="brand-sub">Daily Hours • Sociology • Value-Add • Drills</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="sync-pill" class="sync-pill local" data-action="open-modal" data-modal="sync-modal" title="Google Sheets Cloud Sync">
+          <span class="sync-dot"></span>
+          <span id="sync-pill-text">Local Only</span>
+        </button>
+        <button type="button" class="icon-btn" data-action="open-modal" data-modal="sync-modal" title="Cloud Sync &amp; Backup" aria-label="Cloud Sync">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-action="toggle-theme" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Top Navigation -->
+    <nav class="desktop-nav" aria-label="Primary">
+      <button type="button" class="dnav-btn active" data-action="switch-tab" data-tab="daily" data-nav="daily">Daily Plan</button>
+      <button type="button" class="dnav-btn" data-action="switch-tab" data-tab="sociology" data-nav="sociology">Sociology</button>
+      <button type="button" class="dnav-btn" data-action="switch-tab" data-tab="valueadd" data-nav="valueadd">Value-Add</button>
+      <button type="button" class="dnav-btn" data-action="switch-tab" data-tab="drill" data-nav="drill">Drill</button>
+      <button type="button" class="dnav-btn" data-action="switch-tab" data-tab="recall" data-nav="recall">Recall</button>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+
+    <!-- ==================== TAB 1: DAILY PLAN & STUDY LOG ==================== -->
+    <section id="view-daily" class="view-section active">
+      <!-- Date Selector Bar -->
+      <div class="date-bar">
+        <div class="date-pills">
+          <button type="button" class="date-pill" data-action="set-date-offset" data-offset="-1">Yesterday</button>
+          <button type="button" class="date-pill active" data-action="set-date-offset" data-offset="0">Today</button>
+          <button type="button" class="date-pill" data-action="set-date-offset" data-offset="1">Tomorrow</button>
+        </div>
+        <div class="date-input-wrap">
+          <input id="active-date-input" type="date" aria-label="Select Date" />
+        </div>
+      </div>
+
+      <!-- Top 2-Col Grid: Live Study Timer + Progress Summary -->
+      <div class="daily-top-grid">
+        <!-- Live Study Session Timer Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Live Study Session Timer</div>
+              <div class="card-sub">Track deep-work hours or log offline study</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-xs" data-action="open-manual-modal">+ Add Hours</button>
+          </div>
+
+          <div class="mode-pills">
+            <button type="button" class="mode-pill active" data-action="set-study-mode" data-mode="stopwatch">Stopwatch</button>
+            <button type="button" class="mode-pill" data-action="set-study-mode" data-mode="pomo50">Pomodoro 50/10</button>
+            <button type="button" class="mode-pill" data-action="set-study-mode" data-mode="pomo25">Pomodoro 25/5</button>
+          </div>
+
+          <div id="study-timer-display" class="study-timer-display">00:00:00</div>
+
+          <div class="form-grid-2" style="margin-top:10px;">
+            <div>
+              <label class="field-label">Subject</label>
+              <select id="st-subject"></select>
+            </div>
+            <div>
+              <label class="field-label">Topic / Chapter Studied</label>
+              <input id="st-topic" type="text" placeholder="e.g., Weber Bureaucracy / Laxmikanth" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" id="st-start-btn" class="btn btn-primary" style="flex:1;" data-action="st-toggle">Start</button>
+            <button type="button" class="btn btn-secondary" data-action="st-reset">Reset</button>
+            <button type="button" class="btn btn-emerald" data-action="st-log">Log Session</button>
+          </div>
+        </div>
+
+        <!-- Today's Progress Summary Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div id="prog-card-title" class="card-title">Today's Study Progress</div>
+              <div id="prog-card-sub" class="card-sub">0.0 / 8.0 hrs (0%)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="study-streak-badge" class="badge badge-amber">🔥 0d Streak</span>
+              <input id="daily-goal-input" type="number" step="0.5" min="1" max="18" value="8" title="Daily Goal Hours" style="width:58px;min-height:30px;padding:3px 6px;text-align:center;font-weight:800;font-size:12px;" />
+              <span style="font-size:11px;color:var(--text-muted);font-weight:700;">hrs</span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="daily-hours-bar" class="progress-fill" style="width:0%;"></div>
+          </div>
+
+          <div id="subj-breakdown" class="subj-breakdown"></div>
+
+          <div class="chart-box">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Last 7 Days Study Hours vs Target</div>
+            <div id="chart-7day"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timetable Planner Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div id="tt-card-title" class="card-title">Timetable Planner</div>
+            <div id="tt-card-sub" class="card-sub">Tap status chip to cycle: Pending → Done → Partial → Skipped</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-xs" data-action="open-slot-modal">+ Add Time Slot</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-action="load-topper-template">Load Topper Template</button>
+            <button type="button" class="btn btn-amber-soft btn-xs" data-action="carry-unfinished">Carry Unfinished → Tomorrow</button>
+            <button type="button" class="btn btn-info-soft btn-xs" data-action="set-date-offset" data-offset="1">Plan Tomorrow →</button>
+          </div>
+        </div>
+        <div id="timetable-list" class="slot-list"></div>
+      </div>
+
+      <!-- Nightly Study Audit & Reflection Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">At Night: What I Studied &amp; Daily Audit</div>
+            <div class="card-sub">Review logged sessions, reflect on gaps, and lock in tomorrow's plan</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="autofill-audit">⚡ Auto-Fill from Sessions &amp; Done Slots</button>
+        </div>
+
+        <!-- Logged Sessions for Selected Date -->
+        <div style="margin-bottom:14px;">
+          <div class="field-label" style="margin-bottom:6px;">Logged Study Sessions (<span id="sessions-count-lbl">0</span>)</div>
+          <div id="sessions-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <!-- Structured Nightly Reflection Form -->
+        <form id="audit-form" style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+          <div>
+            <label class="field-label">What I Actually Studied Today (Summary)</label>
+            <textarea id="aud-summary" rows="3" placeholder="Summarize chapters finished, notes made, answers written..."></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Key Takeaways / Completed Milestones</label>
+              <input id="aud-milestones" type="text" placeholder="e.g., Finished Weber + 2 Sociology answers" />
+            </div>
+            <div>
+              <label class="field-label">Gaps / Distractions to Fix Tomorrow</label>
+              <input id="aud-gaps" type="text" placeholder="e.g., Keep phone in another room during morning slot" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="field-label">Productivity Rating (1–5)</span>
+              <div id="aud-stars" class="star-row">
+                <button type="button" class="star-btn" data-action="set-rating" data-val="1">★</button>
+                <button type="button" class="star-btn" data-action="set-rating" data-val="2">★</button>
+                <button type="button" class="star-btn" data-action="set-rating" data-val="3">★</button>
+                <button type="button" class="star-btn" data-action="set-rating" data-val="4">★</button>
+                <button type="button" class="star-btn" data-action="set-rating" data-val="5">★</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-secondary btn-sm">Save Audit</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-action="save-audit-tomorrow">Save Night Audit &amp; Plan Tomorrow →</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SOCIOLOGY VAULT ==================== -->
+    <section id="view-sociology" class="view-section">
+      <div class="pill-scroll" id="soc-paper-pills">
+        <button type="button" class="filter-pill active" data-action="set-soc-paper" data-val="All">All</button>
+        <button type="button" class="filter-pill" data-action="set-soc-paper" data-val="Paper I">Paper I</button>
+        <button type="button" class="filter-pill" data-action="set-soc-paper" data-val="Paper II">Paper II</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="soc-search" type="search" placeholder="Search thinker, book, quote, criticism, Indian example..." />
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-soc-modal">+ Add Thinker</button>
+      </div>
+
+      <div id="soc-list" class="vault-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: VALUE-ADD BANK ==================== -->
+    <section id="view-valueadd" class="view-section">
+      <div class="pill-scroll" id="va-paper-pills">
+        <button type="button" class="filter-pill active" data-action="set-va-paper" data-val="All">All</button>
+        <button type="button" class="filter-pill" data-action="set-va-paper" data-val="GS1">GS1</button>
+        <button type="button" class="filter-pill" data-action="set-va-paper" data-val="GS2">GS2</button>
+        <button type="button" class="filter-pill" data-action="set-va-paper" data-val="GS3">GS3</button>
+        <button type="button" class="filter-pill" data-action="set-va-paper" data-val="GS4">GS4</button>
+        <button type="button" class="filter-pill" data-action="set-va-paper" data-val="Essay">Essay</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="va-search" type="search" placeholder="Search judgment, article, committee, data, quote..." />
+        <select id="va-cat-filter">
+          <option value="All">All Categories</option>
+          <option value="Article">Article</option>
+          <option value="Judgment">Judgment</option>
+          <option value="Committee">Committee</option>
+          <option value="Data/Stat">Data/Stat</option>
+          <option value="Quote">Quote</option>
+          <option value="Case Study/Example">Case Study/Example</option>
+          <option value="Framework">Framework</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-va-modal">+ Add Snippet</button>
+      </div>
+
+      <div id="va-list" class="vault-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 4: ANSWER WRITING DRILL & TIMER ==================== -->
+    <section id="view-drill" class="view-section">
+      <div class="drill-kpi-row">
+        <div class="drill-kpi">
+          <div id="drill-streak-val" class="drill-kpi-val" style="color:var(--amber);">0d</div>
+          <div class="drill-kpi-lbl">Writing Streak</div>
+        </div>
+        <div class="drill-kpi">
+          <div id="drill-total-val" class="drill-kpi-val" style="color:var(--primary);">0</div>
+          <div class="drill-kpi-lbl">Total Answers</div>
+        </div>
+        <div class="drill-kpi">
+          <div id="drill-ontime-val" class="drill-kpi-val" style="color:var(--emerald);">0%</div>
+          <div class="drill-kpi-lbl">On-Time Rate</div>
+        </div>
+      </div>
+
+      <div class="drill-layout">
+        <!-- Countdown Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Exam-Hall Countdown</div>
+              <div class="card-sub">Web Audio chime on completion</div>
+            </div>
+            <button type="button" id="chime-btn" class="btn btn-secondary btn-xs" data-action="toggle-chime">🔔 ON</button>
+          </div>
+
+          <div class="mode-pills" style="justify-content:center;">
+            <button type="button" class="mode-pill active" data-action="set-drill-preset" data-mins="7" data-type="10M (150w)">10M (7m)</button>
+            <button type="button" class="mode-pill" data-action="set-drill-preset" data-mins="11" data-type="15M (250w)">15M (11m)</button>
+            <button type="button" class="mode-pill" data-action="set-drill-preset" data-mins="15" data-type="20M / Case">20M (15m)</button>
+            <button type="button" class="mode-pill" data-action="set-drill-preset" data-mins="90" data-type="Essay">Essay (90m)</button>
+          </div>
+
+          <div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px;">
+            <input id="drill-custom-mins" type="number" min="1" max="180" placeholder="Custom mins" style="max-width:120px;min-height:34px;padding:5px 8px;" />
+            <button type="button" class="btn btn-secondary btn-xs" data-action="apply-drill-custom">Set</button>
+          </div>
+
+          <div class="ring-box">
+            <svg class="ring-svg" viewBox="0 0 204 204">
+              <circle class="ring-bg" cx="102" cy="102" r="90"></circle>
+              <circle id="drill-ring-fg" class="ring-fg" cx="102" cy="102" r="90" stroke-dasharray="565.49" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="drill-display" class="timer-digits">07:00</div>
+              <div id="drill-status" class="timer-status">READY • 10M</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="drill-start-btn" class="btn btn-primary" style="flex:1;" data-action="drill-toggle">Start</button>
+            <button type="button" class="btn btn-secondary" data-action="drill-reset">Reset</button>
+            <button type="button" class="btn btn-emerald" data-action="drill-use-time">Use Time</button>
+          </div>
+        </div>
+
+        <!-- Quick Log Answer Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Log Finished Answer Drill</div>
+              <div class="card-sub">Track speed, quality, and sync to today's study hours</div>
+            </div>
+          </div>
+          <form id="drill-form" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label">Paper</label>
+                <select id="df-paper">
+                  <option value="Sociology P1">Sociology P1</option>
+                  <option value="Sociology P2">Sociology P2</option>
+                  <option value="GS1">GS1</option>
+                  <option value="GS2">GS2</option>
+                  <option value="GS3">GS3</option>
+                  <option value="GS4">GS4 (Ethics)</option>
+                  <option value="Essay">Essay</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Type</label>
+                <select id="df-type">
+                  <option value="10M (150w)">10M (150w)</option>
+                  <option value="15M (250w)">15M (250w)</option>
+                  <option value="20M / Case">20M / Case</option>
+                  <option value="Essay">Essay</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Question / Topic</label>
+              <input id="df-topic" type="text" placeholder="e.g., Evaluate M.N. Srinivas's concept of Dominant Caste" required />
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label">Time Taken (mins)</label>
+                <input id="df-mins" type="number" step="0.5" min="1" max="240" value="7" required />
+              </div>
+              <div>
+                <label class="field-label">Self-Score / Rating</label>
+                <input id="df-score" type="text" placeholder="e.g., 6/10" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Notes / Improvements</label>
+              <input id="df-notes" type="text" placeholder="e.g., Add Paper I interlinkage & flowchart" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" id="df-add-hours" checked />
+              Also add this time to Today's Study Hours
+            </label>
+            <button type="submit" class="btn btn-primary">Save Answer Drill</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Filterable Answer Log History -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Answer Drill History</div>
+          <select id="drill-filter-paper" style="width:auto;min-height:34px;padding:5px 10px;font-size:12px;">
+            <option value="All">All Papers</option>
+            <option value="Sociology P1">Sociology P1</option>
+            <option value="Sociology P2">Sociology P2</option>
+            <option value="GS1">GS1</option>
+            <option value="GS2">GS2</option>
+            <option value="GS3">GS3</option>
+            <option value="GS4">GS4</option>
+            <option value="Essay">Essay</option>
+          </select>
+        </div>
+        <div id="drill-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ACTIVE RECALL FLASHCARDS ==================== -->
+    <section id="view-recall" class="view-section">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">Spaced-Repetition Flashcards</div>
+            <div id="recall-prog" class="card-sub">Card 0 of 0 • Due: 0</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="recall-shuffle">🔀 Shuffle</button>
+        </div>
+        <div class="mode-pills">
+          <button type="button" class="mode-pill active" data-action="set-recall-filter" data-val="Due">Due for Review</button>
+          <button type="button" class="mode-pill" data-action="set-recall-filter" data-val="All">All Cards</button>
+          <button type="button" class="mode-pill" data-action="set-recall-filter" data-val="Sociology">Sociology</button>
+          <button type="button" class="mode-pill" data-action="set-recall-filter" data-val="Value-Add">Value-Add</button>
+        </div>
+      </div>
+
+      <div id="recall-stage-wrap"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="bnav-btn active" data-action="switch-tab" data-tab="daily" data-nav="daily">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Daily Plan</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="sociology" data-nav="sociology">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Sociology</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="valueadd" data-nav="valueadd">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Value-Add</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="drill" data-nav="drill">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Drill</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="recall" data-nav="recall">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Recall</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: MANUAL LOG HOURS ==================== -->
+  <div id="manual-modal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">Manual Study Hours Log</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="manual-modal">✕</button>
+      </div>
+      <form id="manual-form" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Subject</label>
+              <select id="mf-subject"></select>
+            </div>
+            <div>
+              <label class="field-label">Duration (Hours)</label>
+              <input id="mf-hours" type="number" step="0.25" min="0.1" max="16" value="1.5" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Topic / Chapter Studied</label>
+            <input id="mf-topic" type="text" placeholder="e.g., Polity Fundamental Rights + PYQs" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="manual-modal">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Add Study Hours</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD TIMETABLE SLOT ==================== -->
+  <div id="slot-modal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">Add Timetable Slot</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="slot-modal">✕</button>
+      </div>
+      <form id="slot-form" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Start Time</label>
+              <input id="sl-start" type="time" value="06:30" required />
+            </div>
+            <div>
+              <label class="field-label">End Time</label>
+              <input id="sl-end" type="time" value="09:00" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Subject</label>
+            <select id="sl-subject"></select>
+          </div>
+          <div>
+            <label class="field-label">Planned Topic / Target</label>
+            <input id="sl-topic" type="text" placeholder="e.g., Sociology P1 Unit 4: Durkheim Suicide" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="slot-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT SOCIOLOGY ==================== -->
+  <div id="soc-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="soc-modal-title" class="modal-title">Add Sociology Thinker</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="soc-modal">✕</button>
+      </div>
+      <form id="soc-form" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="sf-id" />
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Thinker / Topic Name</label>
+              <input id="sf-name" type="text" required />
+            </div>
+            <div>
+              <label class="field-label">Paper</label>
+              <select id="sf-paper">
+                <option value="Paper I">Paper I</option>
+                <option value="Paper II">Paper II</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Unit / Topic Tag</label>
+            <input id="sf-unit" type="text" placeholder="e.g., Unit 4: Sociological Thinkers" required />
+          </div>
+          <div>
+            <label class="field-label">Key Books</label>
+            <input id="sf-books" type="text" />
+          </div>
+          <div>
+            <label class="field-label">Core Concepts &amp; Quotes</label>
+            <textarea id="sf-concepts" rows="2" required></textarea>
+          </div>
+          <div>
+            <label class="field-label">Quote</label>
+            <input id="sf-quote" type="text" />
+          </div>
+          <div>
+            <label class="field-label">Criticisms</label>
+            <textarea id="sf-crit" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="field-label">Paper I ↔ II Interlinkage</label>
+            <textarea id="sf-link" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="field-label">Contemporary Indian Examples / Case Studies</label>
+            <textarea id="sf-example" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="soc-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Thinker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT VALUE-ADD ==================== -->
+  <div id="va-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="va-modal-title" class="modal-title">Add Value-Add Snippet</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="va-modal">✕</button>
+      </div>
+      <form id="va-form" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="vf-id" />
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Paper</label>
+              <select id="vf-paper">
+                <option value="GS1">GS1</option>
+                <option value="GS2">GS2</option>
+                <option value="GS3">GS3</option>
+                <option value="GS4">GS4</option>
+                <option value="Essay">Essay</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Category</label>
+              <select id="vf-cat">
+                <option value="Article">Article</option>
+                <option value="Judgment">Judgment</option>
+                <option value="Committee">Committee</option>
+                <option value="Data/Stat">Data/Stat</option>
+                <option value="Quote">Quote</option>
+                <option value="Case Study/Example">Case Study/Example</option>
+                <option value="Framework">Framework</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Title / Keyword</label>
+            <input id="vf-title" type="text" required />
+          </div>
+          <div>
+            <label class="field-label">Exam-Ready Content</label>
+            <textarea id="vf-content" rows="4" required></textarea>
+          </div>
+          <div>
+            <label class="field-label">Where to Use</label>
+            <input id="vf-use" type="text" placeholder="e.g., Federalism, Privacy, Ethics Case Studies" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="va-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Snippet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE SHEETS SYNC & BACKUP ==================== -->
+  <div id="sync-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Google Sheets Cloud Sync &amp; Backup</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="sync-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="card-title" style="font-size:13.5px;">Cloud Sync Status</span>
+            <span id="modal-sync-badge" class="badge badge-amber">Local Only</span>
+          </div>
+          <div id="modal-sync-error" style="display:none;background:var(--danger-soft);color:var(--danger-text);border:1px solid rgba(244,63,94,0.3);border-radius:var(--radius-sm);padding:8px 10px;font-size:12px;"></div>
+
+          <div id="modal-sync-active" style="display:none;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);">Sync Code</div>
+                <strong id="modal-active-code" style="font-size:14.5px;color:var(--primary);letter-spacing:0.04em;"></strong>
+                <div id="modal-last-synced" style="font-size:11px;color:var(--text-muted);margin-top:2px;">Connected</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="disconnect-sheet">Disconnect</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="push-sheet">Push Now</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="pull-sheet">Pull Now</button>
+            </div>
+            <button type="button" class="btn btn-emerald-soft btn-sm" style="width:100%;" data-action="copy-quick-link">Copy Quick-Connect Link (1-Click Incognito / Mobile)</button>
+          </div>
+
+          <div id="modal-sync-form" style="display:flex;flex-direction:column;gap:8px;">
+            <p style="font-size:12px;color:var(--text-muted);">
+              Create a new Google Sheet, paste <code>Code.gs</code> into <strong>Extensions → Apps Script</strong>, deploy as Web App (Execute as: <strong>Me</strong>, Access: <strong>Anyone</strong>), and enter your <code>/exec</code> URL below.
+            </p>
+            <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+            <input id="sync-code-input" type="text" placeholder="Sync Code (e.g., gatecooper21)" autocomplete="off" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" data-action="gen-code">Generate Code</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="connect-sheet">Connect &amp; Sync</button>
+            </div>
+          </div>
+
+          <details class="gas-details">
+            <summary>
+              <span>Get Google Apps Script (Code.gs)</span>
+              <button type="button" class="btn btn-primary btn-xs" data-action="copy-gas">Copy Code.gs</button>
+            </summary>
+            <pre id="gas-preview"></pre>
+          </details>
+        </div>
+
+        <div class="sync-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="card-title" style="font-size:13.5px;">Copy / Paste Text Backup</span>
+            <button type="button" class="btn btn-primary btn-sm" data-action="copy-backup">Copy Backup Text</button>
+          </div>
+          <textarea id="backup-textarea" rows="3" placeholder="Tap Copy Backup Text or paste saved JSON here..."></textarea>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" data-action="restore-backup">Restore from Text</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="export-json">Download JSON</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            Upload JSON
+            <input type="file" id="import-json-input" accept=".json" style="display:none;" />
+          </label>
+        </div>
+
+        <button type="button" class="btn btn-danger-soft btn-sm" style="width:100%;" data-action="reset-all">Reset to Defaults</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-action="close-modal" data-modal="sync-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="confirm-title" class="modal-title">Confirm Action</div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-modal" data-modal="confirm-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="font-size:13.5px;color:var(--text-muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal" data-modal="confirm-modal">Cancel</button>
+        <button type="button" class="btn btn-danger" data-action="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== 1. CONSTANTS & STORAGE KEYS ==================== */
+      const LS_DATA_KEY  = "upsc_rankmaker_v1_data";
+      const LS_SYNC_KEY  = "upsc_rankmaker_v1_sync_cfg";
+      const LS_THEME_KEY = "upsc_rankmaker_v1_theme";
+
+      const STUDY_SUBJECTS = [
+        "GS1", "GS2", "GS3", "GS4 Ethics", "Sociology P1", "Sociology P2",
+        "Essay", "Newspaper/CA", "CSAT", "Prelims Revision", "Answer Writing"
+      ];
+
+      const TOPPER_TEMPLATE = [
+        { start: "06:30", end: "09:00", subject: "GS2", topic: "Core GS Reading + Notes" },
+        { start: "09:30", end: "11:00", subject: "Newspaper/CA", topic: "The Hindu / Indian Express + Value-Add Distillation" },
+        { start: "11:30", end: "14:00", subject: "Sociology P1", topic: "Sociology Optional Thinker + Interlinkages" },
+        { start: "15:30", end: "17:00", subject: "Answer Writing", topic: "2 Timed Answers (10M + 15M) & Self-Evaluation" },
+        { start: "18:00", end: "20:00", subject: "Prelims Revision", topic: "Static Revision + 30 PYQ / MCQ Drill" },
+        { start: "21:30", end: "22:30", subject: "Sociology P2", topic: "Night Flashcard Recall, Audit & Plan Tomorrow" }
+      ];
+
+      /* ==================== 2. STARTER DATA ==================== */
+      function getStarterSociology() {
+        return [
+          { id: "s1", name: "Karl Marx", paper: "Paper I", unit: "Unit 4: Thinkers", books: "Das Kapital (1867), Communist Manifesto (1848)", concepts: "Historical Materialism, Mode of Production, Base-Superstructure, Alienation (4 types), Class-in-itself vs Class-for-itself", quote: "The history of all hitherto existing society is the history of class struggles.", criticisms: "Weber (ignored status & party); Dahrendorf (authority drives conflict); Popper (historicism).", interlinkage: "A.R. Desai's Marxist view of Indian Nationalism & agrarian class polarization (Paper II).", example: "Gig-economy workers (Swiggy/Zomato) facing algorithmic alienation & informalization.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s2", name: "Émile Durkheim", paper: "Paper I", unit: "Unit 4: Thinkers", books: "Division of Labour (1893), Suicide (1897), Elementary Forms of Religious Life (1912)", concepts: "Social Facts, Mechanical vs Organic Solidarity, Collective Conscience, Anomie, 4 Types of Suicide, Sacred & Profane", quote: "Treat social facts as things.", criticisms: "Weber (over-deterministic); Jack Douglas (suicide stats socially constructed).", interlinkage: "Farmer & Kota student suicides (Anomic suicide); Khap panchayats (mechanical solidarity).", example: "NCRB data on rising student & daily-wage earner suicides reflecting urban anomie.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s3", name: "Max Weber", paper: "Paper I", unit: "Unit 4: Thinkers", books: "Protestant Ethic & Spirit of Capitalism (1905), Economy and Society (1922)", concepts: "Social Action, Verstehen, Ideal Types, Class-Status-Party, Authority (Traditional, Charismatic, Rational-Legal), Bureaucracy, Iron Cage", quote: "Sociology is the interpretive understanding of social action.", criticisms: "Merton (bureaucratic trained incapacity); Milton Singer (Hinduism did not block Indian capitalism).", interlinkage: "IAS rational-legal bureaucracy vs red-tapism; Marwari/Parsi/Jain business ethics.", example: "Mission Karmayogi & lateral entry aiming to overcome bureaucratic rigidity.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s4", name: "Talcott Parsons", paper: "Paper I", unit: "Unit 4: Thinkers", books: "The Social System (1951), Structure of Social Action (1937)", concepts: "Social System, AGIL Paradigm, Pattern Variables (Ascription vs Achievement, Particularism vs Universalism), Moving Equilibrium", quote: "Society is a self-regulating system of interrelated parts.", criticisms: "C.W. Mills (abstract Grand Theory); Dahrendorf (utopian consensus, ignores conflict).", interlinkage: "Indian transition from ascriptive/particularistic caste norms to achievement/universalism.", example: "Merit-based UPSC/corporate institutions coexisting with caste-based electoral mobilization.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s5", name: "Robert K. Merton", paper: "Paper I", unit: "Unit 4: Thinkers", books: "Social Theory and Social Structure (1949)", concepts: "Middle-Range Theories, Manifest & Latent Functions, Dysfunctions, Strain/Anomie Theory (5 modes), Reference Group & Anticipatory Socialization", quote: "Manifest functions are intended and recognized; latent functions are neither.", criticisms: "Conflict theorists note functionalist bias; interactionists note macro focus.", interlinkage: "M.N. Srinivas's Sanskritization is a classic case of Reference Group & Anticipatory Socialization.", example: "Coaching hubs (Kota/Delhi): Manifest = exam prep; Latent = migration economy & peer subculture.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s6", name: "G.H. Mead", paper: "Paper I", unit: "Unit 4: Thinkers", books: "Mind, Self and Society (1934)", concepts: "Symbolic Interactionism, Significant Symbols, 'I' & 'Me', Play Stage (Significant Others) vs Game Stage (Generalized Other)", quote: "The self arises in the process of social experience and activity.", criticisms: "Marxists/Functionalists argue Mead ignores structural power & class inequality.", interlinkage: "Leela Dube's gendered socialization in Indian families through language and rituals.", example: "Social media algorithms reshaping the 'Generalized Other' for Indian youth.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s7", name: "G.S. Ghurye", paper: "Paper II", unit: "Sec A(i): Indology", books: "Caste and Race in India (1932), The Scheduled Tribes (1943)", concepts: "Indological/Textual View, 6 Features of Caste (Endogamy as essence), Tribes as 'Backward Hindus', Assimilationist Policy", quote: "Caste in India is a Brahminic child of Indo-Aryan culture.", criticisms: "Srinivas (Book View ignores field reality); Verrier Elwin (opposed tribal assimilation).", interlinkage: "Contrast Ghurye's textual Indology with Durkheim's positivism & Srinivas's field view.", example: "IHDS data showing ~95% intra-caste marriages validates Ghurye's focus on endogamy.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s8", name: "M.N. Srinivas", paper: "Paper II", unit: "Sec A(i) & B: Caste", books: "Social Change in Modern India (1966), The Remembered Village (1976)", concepts: "Structural-Functional Field View, Sanskritization, Westernization, Dominant Caste, Vote Bank, Secularization of Caste", quote: "Caste is an all-India phenomenon of hereditary, endogamous groups.", criticisms: "Yogendra Singh (positional, not structural change); Dalit scholars (ignores anti-caste resistance).", interlinkage: "Sanskritization operationalizes Merton's Reference Group; Dominant Caste links to Weber's Power.", example: "Maratha, Patidar, and Jat reservation movements showing politicization of dominant castes.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s9", name: "A.R. Desai", paper: "Paper II", unit: "Sec A(i): Marxist View", books: "Social Background of Indian Nationalism (1948), State and Society in India (1975)", concepts: "Marxist Dialectical-Historical Approach, Colonial capitalist contradictions, Bourgeois character of Indian State, Agrarian class polarization", quote: "Indian nationalism was the outcome of new material conditions created by colonialism.", criticisms: "Bipan Chandra & Yogendra Singh (economic determinism; underplays cultural/Gandhian mobilization).", interlinkage: "Direct Indian application of Karl Marx's Historical Materialism & Base-Superstructure.", example: "World Inequality Report highlighting top 1% wealth share and agrarian distress.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s10", name: "André Béteille", paper: "Paper II", unit: "Sec B(ii): Caste & Class", books: "Caste, Class and Power (1965), Inequality Among Men (1977)", concepts: "Weberian Tripartite study of Sripuram village, Closed to Open Stratification, Cumulative vs Dispersed Inequalities, Harmonic vs Disharmonic Systems", quote: "Caste, class, and power once converged in Brahmins, but are now increasingly differentiated.", criticisms: "Marxists argue land and capital still strongly overlap with upper/middle castes.", interlinkage: "Empirical Indian validation of Max Weber's Class, Status, and Party framework.", example: "Rise of Dalit entrepreneurs (DICCI) alongside persistent social disparities (Disharmonic system).", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s11", name: "Yogendra Singh", paper: "Paper II", unit: "Sec C(i): Social Change", books: "Modernization of Indian Tradition (1973), Social Change in India (1993)", concepts: "Integrated Paradigm, Orthogenetic vs Heterogenetic Change, Little vs Great Tradition, Adaptive Modernization & Cultural Resilience", quote: "Modernization in India is an adaptive transformation of tradition, not its replacement.", criticisms: "More taxonomic/descriptive than explanatory of deep structural conflicts.", interlinkage: "Bridges Parsons's evolutionary change with Weber's cultural specificity.", example: "Digital puja apps and online caste matrimonials blending tech with tradition.", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s12", name: "Dipankar Gupta", paper: "Paper II", unit: "Sec B & C: Caste & Village", books: "Interrogating Caste (2000), Mistaken Modernity (2000), Whither the Indian Village (2005)", concepts: "Discrete Castes vs Continuous Hierarchy, Mistaken Modernity (consumerism without citizenship), The Vanishing Village (de-agrarianization)", quote: "The village is shrinking as a sociological reality, though it still exists as space.", criticisms: "COVID reverse migration showed villages still act as vital social safety nets.", interlinkage: "Challenges Dumont's hierarchy; connects to T.H. Marshall's Citizenship.", example: "Over 50% of rural Indian household income now comes from non-farm sources (NABARD/PLFS).", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "s13", name: "Leela Dube", paper: "Paper II", unit: "Sec B(v): Gender & Kinship", books: "Seed and Earth (1986), Anthropological Explorations in Gender (2001)", concepts: "'Seed and Earth' metaphor (male seed = active/owner, female earth = passive/nurture), Gendered Socialization in Indian kinship, Patriliny", quote: "Gender roles are constructed and naturalized through everyday rituals and language.", criticisms: "Urban nuclearization and female education are gradually challenging traditional metaphors.", interlinkage: "Connects to Ann Oakley (Sex vs Gender), Sylvia Walby (Patriarchy), and Mead's socialization.", example: "Unequal female land ownership despite Hindu Succession Amendment Act 2005.", reviews: 0, nextReview: 0, mastery: "New" }
+        ];
+      }
+
+      function getStarterValueAdd() {
+        return [
+          { id: "v1", paper: "GS1", category: "Data/Stat", title: "NFHS-5: TFR 2.0 & Demographic Dividend", content: "India's Total Fertility Rate dropped to 2.0 (below 2.1 replacement level); Sex Ratio at Birth improved to 929.\nShifts policy focus from population control to skilling, female LFPR, and elder-care.", whereToUse: "Population Issues, Demographic Dividend, Essay", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v2", paper: "GS1", category: "Data/Stat", title: "Urbanization & 3Fs Deficit", content: "India's urban population (~36%) is projected to cross 40% by 2036, generating >60% of GDP.\nYet ULBs suffer from the '3Fs' deficit (Funds, Functions, Functionaries) under the 74th Amendment.", whereToUse: "Urbanization, Local Governance, Sociology Paper II", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v3", paper: "GS2", category: "Judgment", title: "Kesavananda Bharati (1973) — Basic Structure", content: "13-judge bench held Parliament can amend any part under Art 368, but cannot destroy the 'Basic Structure' (Supremacy of Constitution, Secularism, Federalism, Judicial Review).", whereToUse: "Constitutional Amendments, Separation of Powers, Judiciary", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v4", paper: "GS2", category: "Judgment", title: "K.S. Puttaswamy (2017) — Privacy & Proportionality", content: "9-judge bench unanimously declared Right to Privacy intrinsic to Art 21.\n4-fold Proportionality Test: Legality, Legitimate Aim, Proportionality, Procedural Safeguards.", whereToUse: "Fundamental Rights, Digital Governance, DPDP Act, AI", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v5", paper: "GS2", category: "Committee", title: "2nd ARC — Citizen-Centric Governance", content: "Recommends 'Minimum Government, Maximum Governance', Sevottam model for Citizen Charters, Social Audits (MGNREGA), and shifting civil services from rule-bound to result-bound.", whereToUse: "Governance, Accountability, Civil Services, GS4 Probity", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v6", paper: "GS2", category: "Committee", title: "Punchhi & Sarkaria Commissions — Federalism", content: "Sarkaria: Use Art 356 sparingly as a 'dead letter'.\nPunchhi: Fixed 5-year Governor tenure, consultation with CM, and empowering Inter-State Council (Art 263).", whereToUse: "Centre-State Relations, Cooperative Federalism, Governor", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v7", paper: "GS2", category: "Article", title: "Articles 14, 19 & 21 — Golden Triangle", content: "Maneka Gandhi (1978): Art 14 (Equality), 19 (Freedoms), 21 (Life & Liberty) form an interconnected Golden Triangle; any law restricting liberty must be fair, just, and reasonable.", whereToUse: "Fundamental Rights, Liberty vs Security, Criminal Justice", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v8", paper: "GS3", category: "Data/Stat", title: "NITI Aayog MPI & PLFS Female LFPR", content: "NITI Aayog MPI: ~24.82 crore escaped multidimensional poverty (2013-23, down to 11.28%).\nPLFS: Female LFPR rose to ~37–41%, needing formal jobs & care-economy support.", whereToUse: "Inclusive Growth, Poverty, Employment, Women Empowerment", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v9", paper: "GS3", category: "Committee", title: "Ashok Dalwai Committee — Farmers' Income", content: "Shift from production-centric to income-centric farming via crop diversification, micro-irrigation, e-NAM, FPOs, food processing, and allied sectors.", whereToUse: "Agriculture, MSP, Food Processing, Rural Economy", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v10", paper: "GS4", category: "Quote", title: "Gandhi's Talisman & Dr. Ambedkar's Constitutional Morality", content: "Gandhi: 'Recall the face of the poorest and weakest man...'\nAmbedkar: 'Constitutional morality is not a natural sentiment; it has to be cultivated.'", whereToUse: "Ethical Dilemmas, Public Service Values, Case Studies, Essay", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v11", paper: "GS4", category: "Case Study/Example", title: "Armstrong Pame (IAS) & Prashant Nair (IAS)", content: "Armstrong Pame: Crowdfunded 100-km 'People's Road' in Manipur (Compassion, Initiative).\nPrashant Nair: 'Operation Sulaimani' dignified food coupons in Kozhikode (Empathy, Social Capital).", whereToUse: "GS4 Foundational Values, Leadership, Citizen Interface", reviews: 0, nextReview: 0, mastery: "New" },
+          { id: "v12", paper: "Essay", category: "Framework", title: "PESTLE + Micro-to-Macro Essay Architecture", content: "Dimensions: Political, Economic, Social, Technological, Legal, Environmental + Ethical/Historical.\nLevels: Individual → Family → Community → Nation → Global ('Vasudhaiva Kutumbakam').", whereToUse: "Philosophical & Theme-Based Essays (Paper I)", reviews: 0, nextReview: 0, mastery: "New" }
+        ];
+      }
+
+      /* ==================== 3. CONCURRENCY-SAFE GOOGLE APPS SCRIPT ==================== */
+      const GAS_CODE = `// UPSC Rank-Maker Vault & Daily Study Planner — Concurrency-Safe Apps Script Backend
+// Deploy as Web App: Execute as "Me", Who has access "Anyone"
+
+function doGet(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code).trim().toLowerCase() : "";
+    if (!code) {
+      return jsonOut({ ok: true, message: "UPSC Rank-Maker & Daily Planner Sync API is active." });
+    }
+    lock.waitLock(15000);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = getOrCreateSheet(ss, "Sync_Data", ["SyncCode", "UpdatedAt", "ChunkIndex", "PayloadChunk"]);
+    var rows = sheet.getDataRange().getValues();
+
+    var bestUpdatedAt = -1;
+    var matching = [];
+    for (var i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim().toLowerCase() === code) {
+        var ts = Number(rows[i][1]) || 0;
+        if (ts > bestUpdatedAt) bestUpdatedAt = ts;
+        matching.push({ ts: ts, idx: Number(rows[i][2]) || 0, text: String(rows[i][3] || "") });
+      }
+    }
+    if (!matching.length) {
+      return jsonOut({ ok: true, found: false });
+    }
+
+    var chunkMap = {};
+    for (var j = 0; j < matching.length; j++) {
+      if (matching[j].ts === bestUpdatedAt) {
+        chunkMap[matching[j].idx] = matching[j].text;
+      }
+    }
+    var indices = Object.keys(chunkMap).map(Number).sort(function(a, b) { return a - b; });
+    var fullJson = indices.map(function(idx) { return chunkMap[idx]; }).join("");
+    return jsonOut({ ok: true, found: true, updatedAt: bestUpdatedAt, data: JSON.parse(fullJson) });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var body = JSON.parse(e.postData.contents);
+    if (!body || body.action !== "save" || !body.code || !body.payload) {
+      return jsonOut({ ok: false, error: "Invalid save payload." });
+    }
+    lock.waitLock(15000);
+
+    var code = String(body.code).trim().toLowerCase();
+    var updatedAt = Number(body.updatedAt) || Date.now();
+    var payload = body.payload;
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Save chunked JSON in Sync_Data (45,000 chars per cell)
+    var syncSheet = getOrCreateSheet(ss, "Sync_Data", ["SyncCode", "UpdatedAt", "ChunkIndex", "PayloadChunk"]);
+    var rows = syncSheet.getDataRange().getValues();
+    for (var i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][0]).trim().toLowerCase() === code) {
+        syncSheet.deleteRow(i + 1);
+      }
+    }
+    var serialized = JSON.stringify(payload);
+    var chunkSize = 45000;
+    var chunkIdx = 0;
+    for (var pos = 0; pos < serialized.length; pos += chunkSize) {
+      syncSheet.appendRow([code, updatedAt, chunkIdx++, serialized.slice(pos, pos + chunkSize)]);
+    }
+
+    // 2. Readable Tab: Daily_Study_Log
+    var daily = payload.daily || {};
+    var dates = Object.keys(daily).sort().reverse();
+    var goalHrs = Number(payload.dailyGoalHours) || 8;
+    var dailyLogRows = dates.map(function(dt) {
+      var d = daily[dt] || {};
+      var sess = d.sessions || [];
+      var slots = d.slots || [];
+      var totMins = sess.reduce(function(s, x) { return s + (Number(x.mins) || 0); }, 0);
+      var doneSlots = slots.filter(function(x) { return x.status === "Done"; }).length;
+      var aud = d.audit || {};
+      return [dt, Number((totMins / 60).toFixed(2)), goalHrs, sess.length, doneSlots + "/" + slots.length, aud.rating || "", aud.summary || "", (aud.milestones || "") + (aud.gaps ? " | Gaps: " + aud.gaps : "")];
+    });
+    writeTable(ss, "Daily_Study_Log", ["Date", "Total Hours", "Target Hours", "Sessions Count", "Timetable Done/Total", "Productivity Rating", "What Studied", "Reflection/Gaps"], dailyLogRows);
+
+    // 3. Readable Tab: Daily_Timetable
+    var ttRows = [];
+    dates.forEach(function(dt) {
+      var slots = (daily[dt] && daily[dt].slots) || [];
+      slots.forEach(function(sl) {
+        ttRows.push([dt, (sl.start || "") + " - " + (sl.end || ""), sl.subject || "", sl.topic || "", sl.status || "Pending"]);
+      });
+    });
+    writeTable(ss, "Daily_Timetable", ["Date", "Time Slot", "Subject", "Planned Topic", "Status"], ttRows);
+
+    // 4. Readable Tab: Sociology_Thinkers
+    writeTable(ss, "Sociology_Thinkers", ["Name", "Paper", "Unit", "Books", "Core Concepts", "Quote", "Criticisms", "P1-P2 Interlinkage", "Indian Examples", "Mastery"],
+      (payload.sociology || []).map(function(s) {
+        return [s.name, s.paper, s.unit, s.books || "", s.concepts || "", s.quote || "", s.criticisms || "", s.interlinkage || "", s.example || "", s.mastery || "New"];
+      })
+    );
+
+    // 5. Readable Tab: Value_Add_Bank
+    writeTable(ss, "Value_Add_Bank", ["Paper", "Category", "Title", "Content", "Where to Use", "Mastery"],
+      (payload.valueAdd || []).map(function(v) {
+        return [v.paper, v.category, v.title, v.content || "", v.whereToUse || "", v.mastery || "New"];
+      })
+    );
+
+    // 6. Readable Tab: Answer_Drills_Log
+    writeTable(ss, "Answer_Drills_Log", ["Date", "Paper", "Type", "Question / Topic", "Time (mins)", "On-Time", "Self-Score", "Notes"],
+      (payload.drills || []).map(function(a) {
+        return [a.date, a.paper, a.type, a.topic, a.mins, a.onTime ? "Yes" : "No", a.score || "", a.notes || ""];
+      })
+    );
+
+    SpreadsheetApp.flush();
+    return jsonOut({ ok: true, updatedAt: updatedAt });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  }
+  return sh;
+}
+
+function writeTable(ss, name, headers, rows) {
+  var sh = getOrCreateSheet(ss, name, headers);
+  sh.clearContents();
+  sh.appendRow(headers);
+  sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      /* ==================== 4. STATE & PERSISTENCE ==================== */
+      function createDefaultState() {
+        return {
+          dailyGoalHours: 8,
+          daily: {}, // { "YYYY-MM-DD": { sessions: [], slots: [], audit: { summary, milestones, gaps, rating } } }
+          sociology: getStarterSociology(),
+          valueAdd: getStarterValueAdd(),
+          drills: [],
+          updatedAt: Date.now()
+        };
+      }
+
+      let state = createDefaultState();
+      let syncCfg = { url: "", code: "" };
+      let darkMode = true;
+
+      let activeTab = "daily";
+      let selectedDate = "";
+      let socPaperFilter = "All";
+      let vaPaperFilter = "All";
+      let expandedSoc = {};
+      let recallFilter = "Due";
+      let recallDeck = [];
+      let recallIndex = 0;
+      let recallFlipped = false;
+
+      // Live Study Timer state
+      let stMode = "stopwatch"; // stopwatch | pomo50 | pomo25
+      let stRunning = false;
+      let stElapsedSecs = 0;
+      let stTargetSecs = 0;
+      let stInterval = null;
+
+      // Answer Drill Timer state
+      let drTargetSecs = 7 * 60;
+      let drElapsedSecs = 0;
+      let drRunning = false;
+      let drInterval = null;
+      let drType = "10M (150w)";
+      let chimeOn = true;
+      let drChimed = false;
+
+      // Sync state
+      let isSyncing = false;
+      let queuedPush = false;
+      let syncTimer = null;
+      let lastSyncedAt = "";
+      let lastSyncError = "";
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function dateISO(offsetDays) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function ensureDay(dt) {
+        if (!state.daily[dt]) {
+          state.daily[dt] = { sessions: [], slots: [], audit: { summary: "", milestones: "", gaps: "", rating: 0 } };
+        }
+        return state.daily[dt];
+      }
+
+      function loadAllLocal() {
+        const th = lsGet(LS_THEME_KEY);
+        darkMode = th === null ? true : th === "dark";
+
+        const rawSync = lsGet(LS_SYNC_KEY);
+        if (rawSync) {
+          try {
+            const p = JSON.parse(rawSync);
+            if (p && typeof p.url === "string") syncCfg = { url: p.url, code: p.code || "" };
+          } catch (e) {}
+        }
+
+        const rawData = lsGet(LS_DATA_KEY);
+        if (rawData) {
+          try {
+            const p = JSON.parse(rawData);
+            if (p && Array.isArray(p.sociology)) {
+              state = {
+                dailyGoalHours: Number(p.dailyGoalHours) || 8,
+                daily: p.daily && typeof p.daily === "object" ? p.daily : {},
+                sociology: p.sociology,
+                valueAdd: Array.isArray(p.valueAdd) ? p.valueAdd : getStarterValueAdd(),
+                drills: Array.isArray(p.drills) ? p.drills : [],
+                updatedAt: p.updatedAt || Date.now()
+              };
+              return;
+            }
+          } catch (e) {}
+        }
+        state = createDefaultState();
+      }
+
+      function saveLocal(triggerCloud) {
+        state.updatedAt = Date.now();
+        lsSet(LS_DATA_KEY, JSON.stringify(state));
+        if (triggerCloud && isSyncConnected()) {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(function () { pushToSheet(true); }, 1500);
+        }
+      }
+
+      function normalizeCode(raw) { return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); }
+      function isValidUrl(url) { return typeof url === "string" && url.trim().indexOf("https://script.google.com/") === 0; }
+      function isSyncConnected() { return isValidUrl(syncCfg.url) && syncCfg.code.length >= 3; }
+
+      function saveSyncConfig(url, code) {
+        syncCfg = { url: String(url || "").trim(), code: normalizeCode(code) };
+        lsSet(LS_SYNC_KEY, JSON.stringify(syncCfg));
+        updateSyncUI();
+      }
+
+      /* ==================== 5. CLOUD SYNC ==================== */
+      function setSyncPill(cls, text) {
+        const pill = document.getElementById("sync-pill");
+        const txt = document.getElementById("sync-pill-text");
+        if (pill) pill.className = "sync-pill " + cls;
+        if (txt) txt.textContent = text;
+      }
+
+      function updateSyncUI(override) {
+        const badge = document.getElementById("modal-sync-badge");
+        const activeBox = document.getElementById("modal-sync-active");
+        const formBox = document.getElementById("modal-sync-form");
+        const codeEl = document.getElementById("modal-active-code");
+        const lastEl = document.getElementById("modal-last-synced");
+        const errEl = document.getElementById("modal-sync-error");
+
+        if (errEl) {
+          errEl.style.display = lastSyncError ? "block" : "none";
+          errEl.textContent = lastSyncError ? ("Sync Error: " + lastSyncError) : "";
+        }
+
+        if (isSyncConnected()) {
+          activeBox.style.display = "flex";
+          formBox.style.display = "none";
+          codeEl.textContent = syncCfg.code.toUpperCase();
+          lastEl.textContent = lastSyncedAt ? ("Last synced: " + lastSyncedAt) : "Connected";
+
+          if (override === "saving" || isSyncing) {
+            setSyncPill("saving", "Syncing...");
+            badge.className = "badge badge-info"; badge.textContent = "Syncing...";
+          } else if (override === "error" || lastSyncError) {
+            setSyncPill("error", "Sync Error");
+            badge.className = "badge badge-danger"; badge.textContent = "Sync Error";
+          } else {
+            setSyncPill("cloud", "Sheet Synced");
+            badge.className = "badge badge-emerald"; badge.textContent = "Sheet Synced";
+          }
+        } else {
+          activeBox.style.display = "none";
+          formBox.style.display = "flex";
+          badge.className = "badge badge-amber"; badge.textContent = "Local Only";
+          setSyncPill("local", "Local Only");
+        }
+      }
+
+      async function pushToSheet(silent) {
+        if (!isSyncConnected()) return;
+        if (isSyncing) { queuedPush = true; return; }
+        isSyncing = true; queuedPush = false; lastSyncError = "";
+        updateSyncUI("saving");
+        try {
+          const res = await fetch(syncCfg.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            redirect: "follow",
+            body: JSON.stringify({ action: "save", code: syncCfg.code, updatedAt: state.updatedAt || Date.now(), payload: state })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (!json || json.ok !== true) throw new Error((json && json.error) || "Save rejected");
+          lastSyncedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          isSyncing = false;
+          updateSyncUI("cloud");
+          if (!silent) showToast("Saved to Google Sheets!");
+        } catch (err) {
+          isSyncing = false;
+          lastSyncError = (err && err.message) ? err.message : "Network error";
+          updateSyncUI("error");
+          if (!silent) showToast("Sync Error: " + lastSyncError);
+        } finally {
+          if (queuedPush) { queuedPush = false; pushToSheet(true); }
+        }
+      }
+
+      async function pullFromSheet(silent) {
+        if (!isSyncConnected() || isSyncing) return;
+        isSyncing = true; lastSyncError = "";
+        updateSyncUI("saving");
+        try {
+          const sep = syncCfg.url.indexOf("?") >= 0 ? "&" : "?";
+          const res = await fetch(syncCfg.url + sep + "code=" + encodeURIComponent(syncCfg.code) + "&_t=" + Date.now(), { method: "GET", redirect: "follow" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (!json || json.ok !== true) throw new Error((json && json.error) || "Invalid response");
+          if (json.found && json.data && Array.isArray(json.data.sociology)) {
+            state = {
+              dailyGoalHours: Number(json.data.dailyGoalHours) || 8,
+              daily: json.data.daily && typeof json.data.daily === "object" ? json.data.daily : {},
+              sociology: json.data.sociology,
+              valueAdd: Array.isArray(json.data.valueAdd) ? json.data.valueAdd : getStarterValueAdd(),
+              drills: Array.isArray(json.data.drills) ? json.data.drills : [],
+              updatedAt: json.data.updatedAt || Date.now()
+            };
+            lsSet(LS_DATA_KEY, JSON.stringify(state));
+            renderAll();
+            lastSyncedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            isSyncing = false;
+            updateSyncUI("cloud");
+            if (!silent) showToast("Pulled latest data from Google Sheets!");
+          } else {
+            isSyncing = false;
+            await pushToSheet(true);
+            if (!silent) showToast("Connected & initialized Google Sheet!");
+          }
+        } catch (err) {
+          isSyncing = false;
+          lastSyncError = (err && err.message) ? err.message : "Pull failed";
+          updateSyncUI("error");
+          if (!silent) showToast("Sync Error: " + lastSyncError);
+        }
+      }
+
+      /* ==================== 6. HELPERS ==================== */
+      function esc(str) {
+        return String(str || "").replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2500);
+      }
+
+      function copyText(text, msg) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(msg || "Copied!");
+        } catch (e) { showToast("Copy manually."); }
+      }
+
+      function playChime() {
+        if (!chimeOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          [523.25, 659.25, 783.99].forEach(function (f, i) {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = "sine"; osc.frequency.value = f;
+            g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16);
+            osc.stop(ctx.currentTime + i * 0.16 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle("dark", darkMode);
+        document.getElementById("icon-sun").style.display = darkMode ? "block" : "none";
+        document.getElementById("icon-moon").style.display = darkMode ? "none" : "block";
+      }
+
+      function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add("open"); }
+      function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("open"); }
+      function openConfirm(title, msg, fn) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-msg").textContent = msg;
+        confirmCallback = fn;
+        openModal("confirm-modal");
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        ["daily", "sociology", "valueadd", "drill", "recall"].forEach(function (t) {
+          const sec = document.getElementById("view-" + t);
+          if (sec) sec.classList.toggle("active", t === tab);
+        });
+        document.querySelectorAll("[data-nav]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-nav") === tab);
+        });
+        if (tab === "recall") buildRecallDeck();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderAll() {
+        if (activeTab === "daily") renderDaily();
+        if (activeTab === "sociology") renderSociology();
+        if (activeTab === "valueadd") renderValueAdd();
+        if (activeTab === "drill") renderDrills();
+        if (activeTab === "recall") renderRecall();
+      }
+
+      /* ==================== 7. TAB 1: DAILY PLAN RENDER & TIMERS ==================== */
+      function setSelectedDate(dt) {
+        selectedDate = dt;
+        document.getElementById("active-date-input").value = dt;
+        const yest = dateISO(-1), tod = dateISO(0), tom = dateISO(1);
+        document.querySelectorAll(".date-pill").forEach(function (b) {
+          const off = Number(b.getAttribute("data-offset"));
+          const match = (off === -1 && dt === yest) || (off === 0 && dt === tod) || (off === 1 && dt === tom);
+          b.classList.toggle("active", match);
+        });
+        renderDaily();
+      }
+
+      function updateStudyTimerDisplay() {
+        const el = document.getElementById("study-timer-display");
+        const btn = document.getElementById("st-start-btn");
+        let secsToShow = stElapsedSecs;
+        if (stMode !== "stopwatch") {
+          secsToShow = Math.max(0, stTargetSecs - stElapsedSecs);
+        }
+        const h = Math.floor(secsToShow / 3600);
+        const m = Math.floor((secsToShow % 3600) / 60);
+        const s = secsToShow % 60;
+        el.textContent = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        el.classList.toggle("running", stRunning);
+        btn.textContent = stRunning ? "Pause" : (stElapsedSecs > 0 ? "Resume" : "Start");
+      }
+
+      function calcStudyStreak() {
+        let streak = 0;
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        function hasHrs(dtObj) {
+          const iso = dtObj.getFullYear() + "-" + String(dtObj.getMonth() + 1).padStart(2, "0") + "-" + String(dtObj.getDate()).padStart(2, "0");
+          const day = state.daily[iso];
+          return day && Array.isArray(day.sessions) && day.sessions.reduce(function (s, x) { return s + (Number(x.mins) || 0); }, 0) > 0;
+        }
+        if (!hasHrs(d)) d.setDate(d.getDate() - 1);
+        while (hasHrs(d)) { streak++; d.setDate(d.getDate() - 1); }
+        return streak;
+      }
+
+      function renderDaily() {
+        const day = ensureDay(selectedDate);
+        const label = selectedDate === dateISO(0) ? "Today" : (selectedDate === dateISO(1) ? "Tomorrow" : (selectedDate === dateISO(-1) ? "Yesterday" : selectedDate));
+
+        document.getElementById("prog-card-title").textContent = label + "'s Study Progress";
+        document.getElementById("tt-card-title").textContent = label + "'s Timetable (" + selectedDate + ")";
+        document.getElementById("daily-goal-input").value = state.dailyGoalHours;
+
+        // Calculate hours
+        const totalMins = (day.sessions || []).reduce(function (s, x) { return s + (Number(x.mins) || 0); }, 0);
+        const totalHrs = totalMins / 60;
+        const goal = Number(state.dailyGoalHours) || 8;
+        const pct = Math.min(100, Math.round((totalHrs / goal) * 100));
+
+        document.getElementById("prog-card-sub").textContent = totalHrs.toFixed(2) + " / " + goal.toFixed(1) + " hrs (" + pct + "%)";
+        document.getElementById("daily-hours-bar").style.width = pct + "%";
+        document.getElementById("study-streak-badge").textContent = "🔥 " + calcStudyStreak() + "d Streak";
+
+        // Subject breakdown pills
+        const bySubj = {};
+        (day.sessions || []).forEach(function (x) {
+          bySubj[x.subject] = (bySubj[x.subject] || 0) + (Number(x.mins) || 0);
+        });
+        const subjKeys = Object.keys(bySubj);
+        document.getElementById("subj-breakdown").innerHTML = subjKeys.length
+          ? subjKeys.map(function (k) {
+              return '<span class="badge badge-primary">' + esc(k) + ": " + (bySubj[k] / 60).toFixed(1) + "h</span>";
+            }).join("")
+          : '<span style="font-size:12px;color:var(--text-muted);">No study sessions logged for ' + esc(label) + ' yet.</span>';
+
+        // 7-day SVG bar chart
+        render7DayChart();
+
+        // Timetable list
+        const slots = (day.slots || []).slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+        const ttEl = document.getElementById("timetable-list");
+        if (!slots.length) {
+          ttEl.innerHTML = '<div class="empty-state">No time slots planned for ' + esc(label) + '. Tap "+ Add Time Slot" or "Load Topper Template".</div>';
+        } else {
+          ttEl.innerHTML = slots.map(function (sl) {
+            const stCls = "st-" + String(sl.status || "Pending").toLowerCase();
+            return '<div class="slot-row ' + stCls + '">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="slot-time">' + esc(sl.start) + " – " + esc(sl.end) + "</span>" +
+                  '<span class="badge badge-neutral">' + esc(sl.subject) + "</span>" +
+                "</div>" +
+                '<div class="slot-topic">' + esc(sl.topic) + "</div>" +
+              "</div>" +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                '<button type="button" class="status-chip ' + esc(sl.status || "Pending") + '" data-action="cycle-slot" data-id="' + sl.id + '">' + esc(sl.status || "Pending") + "</button>" +
+                '<button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-action="delete-slot" data-id="' + sl.id + '" title="Delete Slot">✕</button>' +
+              "</div></div>";
+          }).join("");
+        }
+
+        // Logged Sessions list
+        const sessions = day.sessions || [];
+        document.getElementById("sessions-count-lbl").textContent = sessions.length;
+        const sessEl = document.getElementById("sessions-list");
+        if (!sessions.length) {
+          sessEl.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No sessions recorded yet for this date.</div>';
+        } else {
+          sessEl.innerHTML = sessions.map(function (s) {
+            return '<div class="session-row">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="badge badge-emerald">' + (Number(s.mins) / 60).toFixed(2) + " hrs</span>" +
+                  '<span class="badge badge-primary">' + esc(s.subject) + "</span>" +
+                  '<span style="font-size:11px;color:var(--text-muted);">' + esc(s.time || "") + "</span>" +
+                "</div>" +
+                '<div style="font-size:13px;font-weight:600;margin-top:2px;">' + esc(s.topic) + "</div>" +
+              "</div>" +
+              '<button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-action="delete-session" data-id="' + s.id + '" title="Delete Session">✕</button>' +
+            "</div>";
+          }).join("");
+        }
+
+        // Nightly Audit Form
+        const aud = day.audit || { summary: "", milestones: "", gaps: "", rating: 0 };
+        document.getElementById("aud-summary").value = aud.summary || "";
+        document.getElementById("aud-milestones").value = aud.milestones || "";
+        document.getElementById("aud-gaps").value = aud.gaps || "";
+        updateStarButtons(Number(aud.rating) || 0);
+      }
+
+      function updateStarButtons(rating) {
+        document.querySelectorAll("#aud-stars .star-btn").forEach(function (b) {
+          b.classList.toggle("active", Number(b.getAttribute("data-val")) <= rating);
+        });
+      }
+
+      function render7DayChart() {
+        const container = document.getElementById("chart-7day");
+        const goal = Number(state.dailyGoalHours) || 8;
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const iso = dateISO(-i);
+          const day = state.daily[iso];
+          const mins = day && day.sessions ? day.sessions.reduce(function (s, x) { return s + (Number(x.mins) || 0); }, 0) : 0;
+          days.push({ iso: iso, lbl: iso.slice(8), hrs: mins / 60 });
+        }
+        const maxH = Math.max(goal + 2, Math.max.apply(null, days.map(function (d) { return d.hrs; })) + 1);
+        const W = 360, H = 115, padL = 26, padR = 10, padT = 10, padB = 22;
+        const pW = W - padL - padR, pH = H - padT - padB;
+        const step = pW / 7, barW = 24;
+        const goalY = (padT + pH - (goal / maxH) * pH).toFixed(1);
+
+        let bars = "";
+        days.forEach(function (d, i) {
+          const cx = padL + i * step + step / 2;
+          const bh = (d.hrs / maxH) * pH;
+          const y = padT + pH - bh;
+          const fill = d.hrs >= goal ? "#10b981" : "#6366f1";
+          bars += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="4" fill="' + fill + '"><title>' + d.iso + ": " + d.hrs.toFixed(1) + " hrs</title></rect>";
+          bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">' + d.lbl + "</text>";
+        });
+
+        container.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;max-height:125px;">' +
+          '<line x1="' + padL + '" y1="' + goalY + '" x2="' + (W - padR) + '" y2="' + goalY + '" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>' +
+          '<text x="' + (padL - 4) + '" y="' + (Number(goalY) + 3) + '" text-anchor="end" font-size="9" font-weight="700" fill="#f59e0b">' + goal + "h</text>" +
+          bars + "</svg>";
+      }
+
+      /* ==================== 8. TAB 2 & 3: SOCIOLOGY & VALUE-ADD ==================== */
+      function renderSociology() {
+        const q = document.getElementById("soc-search").value.toLowerCase().trim();
+        const list = state.sociology.filter(function (s) {
+          if (socPaperFilter !== "All" && s.paper !== socPaperFilter) return false;
+          if (q && (s.name + " " + s.unit + " " + s.books + " " + s.concepts + " " + s.quote + " " + s.example).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+
+        const el = document.getElementById("soc-list");
+        if (!list.length) { el.innerHTML = '<div class="card empty-state" style="grid-column:1/-1;">No Sociology thinkers match your search.</div>'; return; }
+
+        el.innerHTML = list.map(function (s) {
+          const open = !!expandedSoc[s.id];
+          const pCls = s.paper === "Paper I" ? "badge-violet" : "badge-emerald";
+          return '<div class="vault-card">' +
+            '<div class="vault-card-head" data-action="toggle-soc" data-id="' + s.id + '">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div class="vault-title">' + esc(s.name) + "</div>" +
+                '<div class="vault-meta"><span class="badge ' + pCls + '">' + esc(s.paper) + '</span><span class="badge badge-neutral">' + esc(s.unit) + "</span></div>" +
+              "</div>" +
+              '<span style="color:var(--text-muted);font-weight:800;">' + (open ? "▾" : "▸") + "</span>" +
+            "</div>" +
+            '<div class="vault-card-body ' + (open ? "" : "collapsed") + '">' +
+              (s.books ? '<div class="info-block"><strong>Key Books</strong>' + esc(s.books) + "</div>" : "") +
+              '<div class="info-block"><strong>Core Concepts</strong>' + esc(s.concepts) + "</div>" +
+              (s.quote ? '<div class="quote-box">“' + esc(s.quote) + '”</div>' : "") +
+              (s.criticisms ? '<div class="info-block"><strong>Criticisms</strong>' + esc(s.criticisms) + "</div>" : "") +
+              (s.interlinkage ? '<div class="link-box"><strong style="color:var(--primary-text);font-size:11px;display:block;">PAPER I ↔ II INTERLINKAGE</strong>' + esc(s.interlinkage) + "</div>" : "") +
+              (s.example ? '<div class="case-box"><strong style="color:var(--emerald-text);font-size:11px;display:block;">INDIAN EXAMPLE / CASE STUDY</strong>' + esc(s.example) + "</div>" : "") +
+              '<div class="card-actions-bar">' +
+                '<span class="badge badge-neutral">Reviews: ' + (s.reviews || 0) + "</span>" +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn btn-secondary btn-xs" data-action="edit-soc" data-id="' + s.id + '">Edit</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-xs" data-action="delete-soc" data-id="' + s.id + '">Delete</button>' +
+                "</div></div></div></div>";
+        }).join("");
+      }
+
+      function renderValueAdd() {
+        const q = document.getElementById("va-search").value.toLowerCase().trim();
+        const cat = document.getElementById("va-cat-filter").value;
+        const list = state.valueAdd.filter(function (v) {
+          if (vaPaperFilter !== "All" && v.paper !== vaPaperFilter) return false;
+          if (cat !== "All" && v.category !== cat) return false;
+          if (q && (v.title + " " + v.content + " " + v.whereToUse + " " + v.category).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+
+        const el = document.getElementById("va-list");
+        if (!list.length) { el.innerHTML = '<div class="card empty-state" style="grid-column:1/-1;">No Value-Add snippets match your filter.</div>'; return; }
+
+        el.innerHTML = list.map(function (v) {
+          return '<div class="va-card">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="badge badge-primary">' + esc(v.paper) + '</span><span class="badge badge-neutral">' + esc(v.category) + "</span></div>" +
+            '<div class="vault-title">' + esc(v.title) + "</div>" +
+            '<div class="va-content">' + esc(v.content) + "</div>" +
+            (v.whereToUse ? '<div style="font-size:11.5px;color:var(--text-muted);"><strong>Use In:</strong> ' + esc(v.whereToUse) + "</div>" : "") +
+            '<div class="card-actions-bar">' +
+              '<button type="button" class="btn btn-secondary btn-xs" data-action="copy-va" data-id="' + v.id + '">📋 Copy</button>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn btn-secondary btn-xs" data-action="edit-va" data-id="' + v.id + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-xs" data-action="delete-va" data-id="' + v.id + '">Delete</button>' +
+              "</div></div></div>";
+        }).join("");
+      }
+
+      /* ==================== 9. TAB 4: ANSWER DRILLS ==================== */
+      function updateDrillTimerUI() {
+        const ring = document.getElementById("drill-ring-fg");
+        const disp = document.getElementById("drill-display");
+        const stat = document.getElementById("drill-status");
+        const btn = document.getElementById("drill-start-btn");
+        const C = 565.49;
+        const diff = drTargetSecs - drElapsedSecs;
+        if (diff >= 0) {
+          disp.textContent = String(Math.floor(diff / 60)).padStart(2, "0") + ":" + String(diff % 60).padStart(2, "0");
+          ring.classList.remove("overtime"); stat.classList.remove("overtime");
+          stat.textContent = (drRunning ? "WRITING" : (drElapsedSecs > 0 ? "PAUSED" : "READY")) + " • " + drType;
+          ring.setAttribute("stroke-dashoffset", (C * (drElapsedSecs / Math.max(1, drTargetSecs))).toFixed(2));
+        } else {
+          const ov = Math.abs(diff);
+          disp.textContent = "+" + String(Math.floor(ov / 60)).padStart(2, "0") + ":" + String(ov % 60).padStart(2, "0");
+          ring.classList.add("overtime"); stat.classList.add("overtime");
+          stat.textContent = "TIME UP — OVERTIME";
+          ring.setAttribute("stroke-dashoffset", "0");
+        }
+        btn.textContent = drRunning ? "Pause" : (drElapsedSecs > 0 ? "Resume" : "Start");
+      }
+
+      function renderDrills() {
+        const total = state.drills.length;
+        const onTime = state.drills.filter(function (a) { return a.onTime; }).length;
+        document.getElementById("drill-total-val").textContent = total;
+        document.getElementById("drill-ontime-val").textContent = (total ? Math.round((onTime / total) * 100) : 0) + "%";
+
+        // Streak
+        const dSet = {};
+        state.drills.forEach(function (a) { dSet[a.date] = true; });
+        let streak = 0;
+        const d = new Date(); d.setHours(0, 0, 0, 0);
+        function fmt(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+        if (!dSet[fmt(d)]) d.setDate(d.getDate() - 1);
+        while (dSet[fmt(d)]) { streak++; d.setDate(d.getDate() - 1); }
+        document.getElementById("drill-streak-val").textContent = streak + "d";
+
+        const pF = document.getElementById("drill-filter-paper").value;
+        const list = state.drills.filter(function (a) { return pF === "All" || a.paper === pF; });
+        const el = document.getElementById("drill-history-list");
+        if (!list.length) { el.innerHTML = '<div class="empty-state">No answer drills logged yet.</div>'; return; }
+
+        el.innerHTML = list.map(function (a) {
+          return '<div class="session-row" style="flex-wrap:wrap;">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<span class="badge badge-primary">' + esc(a.paper) + '</span>' +
+                '<span class="badge badge-neutral">' + esc(a.type) + '</span>' +
+                '<span class="badge ' + (a.onTime ? "badge-emerald" : "badge-danger") + '">⏱ ' + a.mins + 'm</span>' +
+                (a.score ? '<span class="badge badge-amber">' + esc(a.score) + "</span>" : "") +
+                '<span style="font-size:11px;color:var(--text-muted);">' + esc(a.date) + "</span>" +
+              "</div>" +
+              '<div style="font-size:13.5px;font-weight:700;margin-top:3px;">' + esc(a.topic) + "</div>" +
+              (a.notes ? '<div style="font-size:12px;color:var(--text-muted);">' + esc(a.notes) + "</div>" : "") +
+            "</div>" +
+            '<button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-action="delete-drill" data-id="' + a.id + '">✕</button>' +
+          "</div>";
+        }).join("");
+      }
+
+      /* ==================== 10. TAB 5: SPACED-REPETITION FLASHCARDS ==================== */
+      function buildRecallDeck() {
+        const now = Date.now();
+        let all = [];
+        state.sociology.forEach(function (s) { all.push({ kind: "soc", item: s }); });
+        state.valueAdd.forEach(function (v) { all.push({ kind: "va", item: v }); });
+
+        recallDeck = all.filter(function (c) {
+          if (recallFilter === "Sociology") return c.kind === "soc";
+          if (recallFilter === "Value-Add") return c.kind === "va";
+          if (recallFilter === "Due") return !c.item.nextReview || c.item.nextReview <= now;
+          return true;
+        });
+        recallIndex = 0;
+        recallFlipped = false;
+        renderRecall();
+      }
+
+      function renderRecall() {
+        const now = Date.now();
+        const dueCount = state.sociology.filter(function (x) { return !x.nextReview || x.nextReview <= now; }).length +
+                         state.valueAdd.filter(function (x) { return !x.nextReview || x.nextReview <= now; }).length;
+        const prog = document.getElementById("recall-prog");
+        const wrap = document.getElementById("recall-stage-wrap");
+
+        if (!recallDeck.length) {
+          prog.textContent = "0 cards in filter • Total Due: " + dueCount;
+          wrap.innerHTML = '<div class="card empty-state">🎉 All due flashcards reviewed! Switch filter to "All Cards" to practice anytime.</div>';
+          return;
+        }
+        if (recallIndex >= recallDeck.length) recallIndex = 0;
+        const entry = recallDeck[recallIndex];
+        const it = entry.item;
+        prog.textContent = "Card " + (recallIndex + 1) + " of " + recallDeck.length + " • Total Due: " + dueCount;
+
+        let front = "", back = "";
+        if (entry.kind === "soc") {
+          front = '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"><span class="badge badge-violet">' + esc(it.paper) + '</span><span class="badge badge-neutral">' + esc(it.unit) + '</span><span class="badge badge-info">Mastery: ' + esc(it.mastery || "New") + '</span></div>' +
+            '<div style="font-size:24px;font-weight:900;">' + esc(it.name) + '</div>' +
+            '<p style="font-size:13px;color:var(--text-muted);">Recall books, core concepts, quote, criticisms, Paper I↔II interlinkage & Indian example.</p>' +
+            '<span class="badge badge-primary">Tap card to flip</span>';
+          back = '<strong>' + esc(it.name) + ' (' + esc(it.paper) + ')</strong>' +
+            (it.books ? '<div class="info-block"><strong>Books</strong>' + esc(it.books) + '</div>' : '') +
+            '<div class="info-block"><strong>Concepts</strong>' + esc(it.concepts) + '</div>' +
+            (it.quote ? '<div class="quote-box">“' + esc(it.quote) + '”</div>' : '') +
+            (it.interlinkage ? '<div class="link-box"><strong>Interlinkage:</strong> ' + esc(it.interlinkage) + '</div>' : '') +
+            (it.example ? '<div class="case-box"><strong>Example:</strong> ' + esc(it.example) + '</div>' : '');
+        } else {
+          front = '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"><span class="badge badge-primary">' + esc(it.paper) + '</span><span class="badge badge-neutral">' + esc(it.category) + '</span><span class="badge badge-info">Mastery: ' + esc(it.mastery || "New") + '</span></div>' +
+            '<div style="font-size:21px;font-weight:900;">' + esc(it.title) + '</div>' +
+            '<p style="font-size:13px;color:var(--text-muted);">Recall exact data, judgment ratio, quote, or framework & where to use it.</p>' +
+            '<span class="badge badge-primary">Tap card to flip</span>';
+          back = '<strong>' + esc(it.title) + ' (' + esc(it.paper) + ')</strong>' +
+            '<div class="va-content">' + esc(it.content) + '</div>' +
+            (it.whereToUse ? '<div class="info-block"><strong>Where to Use</strong>' + esc(it.whereToUse) + '</div>' : '');
+        }
+
+        wrap.innerHTML =
+          '<div class="recall-stage">' +
+            '<div id="active-fc" class="flashcard ' + (recallFlipped ? "flipped" : "") + '" data-action="flip-fc">' +
+              '<div class="fc-face fc-front">' + front + '</div>' +
+              '<div class="fc-face fc-back">' + back + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="fc-rating-row">' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-action="rate-fc" data-rate="Again">Again</button>' +
+            '<button type="button" class="btn btn-amber-soft btn-sm" data-action="rate-fc" data-rate="Hard">Hard</button>' +
+            '<button type="button" class="btn btn-info-soft btn-sm" data-action="rate-fc" data-rate="Good">Good</button>' +
+            '<button type="button" class="btn btn-emerald-soft btn-sm" data-action="rate-fc" data-rate="Easy">Easy</button>' +
+          '</div>';
+      }
+
+      /* ==================== 11. BOOT & EVENT DELEGATION ==================== */
+      document.addEventListener("DOMContentLoaded", function () {
+        loadAllLocal();
+        applyTheme();
+        document.getElementById("gas-preview").textContent = GAS_CODE;
+
+        // Populate subject dropdowns
+        const subjOpts = STUDY_SUBJECTS.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
+        ["st-subject", "mf-subject", "sl-subject"].forEach(function (id) {
+          document.getElementById(id).innerHTML = subjOpts;
+        });
+
+        // URL query auto-connect
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const qUrl = params.get("url"), qCode = params.get("code");
+          if (isValidUrl(qUrl) && normalizeCode(qCode).length >= 3) {
+            saveSyncConfig(qUrl, normalizeCode(qCode));
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+          }
+        } catch (e) {}
+
+        selectedDate = dateISO(0);
+        document.getElementById("active-date-input").value = selectedDate;
+        updateSyncUI();
+        updateStudyTimerDisplay();
+        updateDrillTimerUI();
+        renderAll();
+        if (isSyncConnected()) pullFromSheet(true);
+
+        // Click Delegation
+        document.addEventListener("click", function (e) {
+          const target = e.target.closest("[data-action]");
+          if (!target) {
+            if (e.target.classList && e.target.classList.contains("modal-backdrop")) e.target.classList.remove("open");
+            return;
+          }
+          const action = target.getAttribute("data-action");
+
+          if (action === "switch-tab") switchTab(target.getAttribute("data-tab"));
+          else if (action === "toggle-theme") {
+            darkMode = !darkMode;
+            lsSet(LS_THEME_KEY, darkMode ? "dark" : "light");
+            applyTheme();
+            showToast(darkMode ? "Dark mode" : "Light mode");
+          }
+          else if (action === "open-modal") openModal(target.getAttribute("data-modal"));
+          else if (action === "close-modal") closeModal(target.getAttribute("data-modal"));
+          else if (action === "set-date-offset") setSelectedDate(dateISO(Number(target.getAttribute("data-offset"))));
+
+          // Live Study Timer
+          else if (action === "set-study-mode") {
+            stRunning = false; clearInterval(stInterval); stElapsedSecs = 0;
+            stMode = target.getAttribute("data-mode");
+            stTargetSecs = stMode === "pomo50" ? 50 * 60 : (stMode === "pomo25" ? 25 * 60 : 0);
+            document.querySelectorAll("#view-daily .mode-pill").forEach(function (b) {
+              b.classList.toggle("active", b.getAttribute("data-mode") === stMode);
+            });
+            updateStudyTimerDisplay();
+          }
+          else if (action === "st-toggle") {
+            if (stRunning) {
+              stRunning = false; clearInterval(stInterval);
+            } else {
+              stRunning = true;
+              stInterval = setInterval(function () {
+                stElapsedSecs++;
+                if (stMode !== "stopwatch" && stElapsedSecs === stTargetSecs) {
+                  playChime();
+                  showToast("Pomodoro block complete! Take a short break or log session.");
+                }
+                updateStudyTimerDisplay();
+              }, 1000);
+            }
+            updateStudyTimerDisplay();
+          }
+          else if (action === "st-reset") {
+            stRunning = false; clearInterval(stInterval); stElapsedSecs = 0; updateStudyTimerDisplay();
+          }
+          else if (action === "st-log") {
+            stRunning = false; clearInterval(stInterval);
+            const mins = Math.max(1, Math.round(stElapsedSecs / 60));
+            if (stElapsedSecs < 10) { showToast("Run timer or use '+ Add Hours' for manual entry."); updateStudyTimerDisplay(); return; }
+            const subj = document.getElementById("st-subject").value;
+            const topic = document.getElementById("st-topic").value.trim() || (subj + " Study Session");
+            const day = ensureDay(selectedDate);
+            day.sessions.unshift({
+              id: "sess_" + Date.now(), subject: subj, topic: topic, mins: mins,
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+            stElapsedSecs = 0;
+            document.getElementById("st-topic").value = "";
+            updateStudyTimerDisplay();
+            saveLocal(true); renderDaily(); showToast("Logged " + (mins / 60).toFixed(2) + " hrs!");
+          }
+          else if (action === "open-manual-modal") openModal("manual-modal");
+          else if (action === "open-slot-modal") openModal("slot-modal");
+          else if (action === "load-topper-template") {
+            const day = ensureDay(selectedDate);
+            const now = Date.now();
+            TOPPER_TEMPLATE.forEach(function (t, i) {
+              day.slots.push({ id: "sl_" + now + "_" + i, start: t.start, end: t.end, subject: t.subject, topic: t.topic, status: "Pending" });
+            });
+            saveLocal(true); renderDaily(); showToast("Topper template loaded!");
+          }
+          else if (action === "carry-unfinished") {
+            const day = ensureDay(selectedDate);
+            const pending = (day.slots || []).filter(function (s) { return s.status === "Pending" || s.status === "Partial"; });
+            if (!pending.length) { showToast("No unfinished slots to carry forward."); return; }
+            const tomIso = dateISO(1);
+            const tom = ensureDay(tomIso);
+            const now = Date.now();
+            pending.forEach(function (s, i) {
+              tom.slots.push({ id: "sl_c_" + now + "_" + i, start: s.start, end: s.end, subject: s.subject, topic: s.topic, status: "Pending" });
+            });
+            saveLocal(true); setSelectedDate(tomIso); showToast("Carried " + pending.length + " slot(s) to Tomorrow!");
+          }
+          else if (action === "cycle-slot") {
+            const day = ensureDay(selectedDate);
+            const sl = day.slots.find(function (x) { return x.id === target.getAttribute("data-id"); });
+            if (sl) {
+              const order = ["Pending", "Done", "Partial", "Skipped"];
+              sl.status = order[(order.indexOf(sl.status || "Pending") + 1) % order.length];
+              saveLocal(true); renderDaily();
+            }
+          }
+          else if (action === "delete-slot") {
+            const day = ensureDay(selectedDate);
+            day.slots = day.slots.filter(function (x) { return x.id !== target.getAttribute("data-id"); });
+            saveLocal(true); renderDaily(); showToast("Slot removed");
+          }
+          else if (action === "delete-session") {
+            const day = ensureDay(selectedDate);
+            day.sessions = day.sessions.filter(function (x) { return x.id !== target.getAttribute("data-id"); });
+            saveLocal(true); renderDaily(); showToast("Session deleted");
+          }
+          else if (action === "autofill-audit") {
+            const day = ensureDay(selectedDate);
+            const parts = [];
+            (day.sessions || []).forEach(function (s) { parts.push("• [" + s.subject + " - " + (s.mins / 60).toFixed(1) + "h] " + s.topic); });
+            (day.slots || []).filter(function (x) { return x.status === "Done"; }).forEach(function (x) { parts.push("✓ Slot Done (" + x.subject + "): " + x.topic); });
+            if (!parts.length) { showToast("Log a session or mark a slot Done first."); return; }
+            document.getElementById("aud-summary").value = parts.join("\n");
+            showToast("Auto-filled from today's logs!");
+          }
+          else if (action === "set-rating") {
+            const val = Number(target.getAttribute("data-val"));
+            const day = ensureDay(selectedDate);
+            day.audit.rating = val;
+            updateStarButtons(val);
+          }
+          else if (action === "save-audit-tomorrow") {
+            const day = ensureDay(selectedDate);
+            day.audit.summary = document.getElementById("aud-summary").value.trim();
+            day.audit.milestones = document.getElementById("aud-milestones").value.trim();
+            day.audit.gaps = document.getElementById("aud-gaps").value.trim();
+            saveLocal(true);
+            setSelectedDate(dateISO(1));
+            showToast("Night audit saved! Now plan Tomorrow's timetable.");
+          }
+
+          // Sociology
+          else if (action === "set-soc-paper") {
+            socPaperFilter = target.getAttribute("data-val");
+            document.querySelectorAll("#soc-paper-pills .filter-pill").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-val") === socPaperFilter); });
+            renderSociology();
+          }
+          else if (action === "toggle-soc") {
+            const id = target.getAttribute("data-id");
+            expandedSoc[id] = !expandedSoc[id];
+            renderSociology();
+          }
+          else if (action === "open-soc-modal") {
+            document.getElementById("soc-form").reset();
+            document.getElementById("sf-id").value = "";
+            document.getElementById("soc-modal-title").textContent = "Add Sociology Thinker";
+            openModal("soc-modal");
+          }
+          else if (action === "edit-soc") {
+            const s = state.sociology.find(function (x) { return x.id === target.getAttribute("data-id"); });
+            if (!s) return;
+            document.getElementById("soc-modal-title").textContent = "Edit Sociology Thinker";
+            document.getElementById("sf-id").value = s.id;
+            document.getElementById("sf-name").value = s.name;
+            document.getElementById("sf-paper").value = s.paper;
+            document.getElementById("sf-unit").value = s.unit;
+            document.getElementById("sf-books").value = s.books || "";
+            document.getElementById("sf-concepts").value = s.concepts || "";
+            document.getElementById("sf-quote").value = s.quote || "";
+            document.getElementById("sf-crit").value = s.criticisms || "";
+            document.getElementById("sf-link").value = s.interlinkage || "";
+            document.getElementById("sf-example").value = s.example || "";
+            openModal("soc-modal");
+          }
+          else if (action === "delete-soc") {
+            const id = target.getAttribute("data-id");
+            openConfirm("Delete Thinker?", "Remove this Sociology card?", function () {
+              state.sociology = state.sociology.filter(function (x) { return x.id !== id; });
+              saveLocal(true); renderSociology(); showToast("Deleted");
+            });
+          }
+
+          // Value-Add
+          else if (action === "set-va-paper") {
+            vaPaperFilter = target.getAttribute("data-val");
+            document.querySelectorAll("#va-paper-pills .filter-pill").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-val") === vaPaperFilter); });
+            renderValueAdd();
+          }
+          else if (action === "copy-va") {
+            const v = state.valueAdd.find(function (x) { return x.id === target.getAttribute("data-id"); });
+            if (v) copyText("[" + v.paper + " • " + v.category + "] " + v.title + "\n" + v.content, "Snippet copied!");
+          }
+          else if (action === "open-va-modal") {
+            document.getElementById("va-form").reset();
+            document.getElementById("vf-id").value = "";
+            document.getElementById("va-modal-title").textContent = "Add Value-Add Snippet";
+            openModal("va-modal");
+          }
+          else if (action === "edit-va") {
+            const v = state.valueAdd.find(function (x) { return x.id === target.getAttribute("data-id"); });
+            if (!v) return;
+            document.getElementById("va-modal-title").textContent = "Edit Value-Add Snippet";
+            document.getElementById("vf-id").value = v.id;
+            document.getElementById("vf-paper").value = v.paper;
+            document.getElementById("vf-cat").value = v.category;
+            document.getElementById("vf-title").value = v.title;
+            document.getElementById("vf-content").value = v.content || "";
+            document.getElementById("vf-use").value = v.whereToUse || "";
+            openModal("va-modal");
+          }
+          else if (action === "delete-va") {
+            const id = target.getAttribute("data-id");
+            openConfirm("Delete Snippet?", "Remove this Value-Add snippet?", function () {
+              state.valueAdd = state.valueAdd.filter(function (x) { return x.id !== id; });
+              saveLocal(true); renderValueAdd(); showToast("Deleted");
+            });
+          }
+
+          // Answer Drill Timer
+          else if (action === "toggle-chime") {
+            chimeOn = !chimeOn;
+            target.textContent = chimeOn ? "🔔 ON" : "🔕 OFF";
+          }
+          else if (action === "set-drill-preset") {
+            drRunning = false; clearInterval(drInterval); drElapsedSecs = 0; drChimed = false;
+            drTargetSecs = Number(target.getAttribute("data-mins")) * 60;
+            drType = target.getAttribute("data-type");
+            document.getElementById("df-type").value = drType;
+            document.getElementById("df-mins").value = Math.round(drTargetSecs / 60);
+            document.querySelectorAll("#view-drill .mode-pill").forEach(function (b) { b.classList.toggle("active", b === target); });
+            updateDrillTimerUI();
+          }
+          else if (action === "apply-drill-custom") {
+            const m = Number(document.getElementById("drill-custom-mins").value);
+            if (m >= 1 && m <= 180) {
+              drRunning = false; clearInterval(drInterval); drElapsedSecs = 0; drChimed = false;
+              drTargetSecs = m * 60; drType = "Custom (" + m + "m)";
+              document.getElementById("df-mins").value = m;
+              updateDrillTimerUI();
+            }
+          }
+          else if (action === "drill-toggle") {
+            if (drRunning) { drRunning = false; clearInterval(drInterval); }
+            else {
+              drRunning = true;
+              drInterval = setInterval(function () {
+                drElapsedSecs++;
+                if (drElapsedSecs === drTargetSecs && !drChimed) { drChimed = true; playChime(); }
+                updateDrillTimerUI();
+              }, 1000);
+            }
+            updateDrillTimerUI();
+          }
+          else if (action === "drill-reset") {
+            drRunning = false; clearInterval(drInterval); drElapsedSecs = 0; drChimed = false; updateDrillTimerUI();
+          }
+          else if (action === "drill-use-time") {
+            drRunning = false; clearInterval(drInterval);
+            document.getElementById("df-mins").value = Math.max(0.5, Number((drElapsedSecs / 60).toFixed(1)));
+            updateDrillTimerUI();
+            document.getElementById("df-topic").focus();
+            showToast("Time filled into Answer Drill log!");
+          }
+          else if (action === "delete-drill") {
+            const id = target.getAttribute("data-id");
+            state.drills = state.drills.filter(function (x) { return x.id !== id; });
+            saveLocal(true); renderDrills(); showToast("Drill deleted");
+          }
+
+          // Recall Flashcards
+          else if (action === "set-recall-filter") {
+            recallFilter = target.getAttribute("data-val");
+            document.querySelectorAll("#view-recall .mode-pill").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-val") === recallFilter); });
+            buildRecallDeck();
+          }
+          else if (action === "flip-fc") {
+            recallFlipped = !recallFlipped;
+            const fc = document.getElementById("active-fc");
+            if (fc) fc.classList.toggle("flipped", recallFlipped);
+          }
+          else if (action === "rate-fc") {
+            if (!recallDeck.length) return;
+            const rate = target.getAttribute("data-rate");
+            const it = recallDeck[recallIndex].item;
+            it.reviews = (Number(it.reviews) || 0) + 1;
+            const dayMs = 24 * 60 * 60 * 1000;
+            if (rate === "Again") { it.mastery = "Needs Work"; it.nextReview = Date.now() + (10 * 60 * 1000); }
+            else if (rate === "Hard") { it.mastery = "Revising"; it.nextReview = Date.now() + dayMs; }
+            else if (rate === "Good") { it.mastery = "Good"; it.nextReview = Date.now() + (3 * dayMs); }
+            else { it.mastery = "Mastered"; it.nextReview = Date.now() + (7 * dayMs); }
+            saveLocal(true);
+            recallIndex = (recallIndex + 1) % recallDeck.length;
+            recallFlipped = false;
+            renderRecall();
+            showToast("Rated: " + rate);
+          }
+          else if (action === "recall-shuffle") {
+            for (let i = recallDeck.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = recallDeck[i]; recallDeck[i] = recallDeck[j]; recallDeck[j] = tmp;
+            }
+            recallIndex = 0; recallFlipped = false; renderRecall(); showToast("Deck shuffled!");
+          }
+
+          // Sync & Backup
+          else if (action === "gen-code") document.getElementById("sync-code-input").value = "rank-" + Math.floor(1000 + Math.random() * 9000);
+          else if (action === "connect-sheet") {
+            const url = document.getElementById("sync-url-input").value.trim();
+            const code = normalizeCode(document.getElementById("sync-code-input").value);
+            if (!isValidUrl(url)) { showToast("Enter a valid https://script.google.com/.../exec URL"); return; }
+            if (code.length < 3) { showToast("Sync Code must be at least 3 characters"); return; }
+            saveSyncConfig(url, code);
+            pullFromSheet(false);
+          }
+          else if (action === "disconnect-sheet") {
+            clearTimeout(syncTimer); lastSyncedAt = ""; lastSyncError = "";
+            saveSyncConfig("", ""); showToast("Disconnected");
+          }
+          else if (action === "push-sheet") pushToSheet(false);
+          else if (action === "pull-sheet") pullFromSheet(false);
+          else if (action === "copy-quick-link") {
+            if (!isSyncConnected()) return;
+            copyText(window.location.origin + window.location.pathname + "?url=" + encodeURIComponent(syncCfg.url) + "&code=" + encodeURIComponent(syncCfg.code), "Quick-Connect link copied!");
+          }
+          else if (action === "copy-gas") { e.preventDefault(); copyText(GAS_CODE, "Code.gs copied!"); }
+          else if (action === "copy-backup") {
+            const txt = JSON.stringify(state);
+            document.getElementById("backup-textarea").value = txt;
+            copyText(txt, "Backup text copied!");
+          }
+          else if (action === "restore-backup") {
+            const raw = document.getElementById("backup-textarea").value.trim();
+            if (!raw) { showToast("Paste JSON first."); return; }
+            try {
+              const p = JSON.parse(raw);
+              if (!Array.isArray(p.sociology)) throw new Error("Invalid");
+              state = p; saveLocal(true); renderAll(); closeModal("sync-modal"); showToast("Restored!");
+            } catch (err) { showToast("Invalid JSON."); }
+          }
+          else if (action === "export-json") {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const u = URL.createObjectURL(blob);
+            const a = document.createElement("a"); a.href = u; a.download = "upsc_rankmaker_backup_" + dateISO(0) + ".json";
+            a.click(); URL.revokeObjectURL(u); showToast("JSON downloaded!");
+          }
+          else if (action === "reset-all") {
+            closeModal("sync-modal");
+            openConfirm("Reset to Defaults?", "This clears all study logs, timetables, and custom entries.", function () {
+              state = createDefaultState(); saveLocal(true); renderAll(); showToast("Reset complete");
+            });
+          }
+          else if (action === "confirm-ok") {
+            closeModal("confirm-modal");
+            if (typeof confirmCallback === "function") { const fn = confirmCallback; confirmCallback = null; fn(); }
+          }
+        });
+
+        // Input / Change Listeners
+        document.getElementById("active-date-input").addEventListener("change", function (e) { if (e.target.value) setSelectedDate(e.target.value); });
+        document.getElementById("daily-goal-input").addEventListener("change", function (e) {
+          state.dailyGoalHours = Math.max(1, Number(e.target.value) || 8);
+          saveLocal(true); renderDaily(); showToast("Daily goal updated!");
+        });
+        document.getElementById("soc-search").addEventListener("input", renderSociology);
+        document.getElementById("va-search").addEventListener("input", renderValueAdd);
+        document.getElementById("va-cat-filter").addEventListener("change", renderValueAdd);
+        document.getElementById("drill-filter-paper").addEventListener("change", renderDrills);
+
+        document.getElementById("import-json-input").addEventListener("change", function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              const p = JSON.parse(ev.target.result);
+              if (!Array.isArray(p.sociology)) throw new Error("Invalid");
+              state = p; saveLocal(true); renderAll(); closeModal("sync-modal"); showToast("JSON imported!");
+            } catch (err) { showToast("Invalid JSON file."); }
+          };
+          r.readAsText(f); e.target.value = "";
+        });
+
+        // Forms
+        document.getElementById("manual-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const hrs = Number(document.getElementById("mf-hours").value) || 0;
+          if (hrs <= 0) return;
+          const day = ensureDay(selectedDate);
+          day.sessions.unshift({
+            id: "sess_" + Date.now(),
+            subject: document.getElementById("mf-subject").value,
+            topic: document.getElementById("mf-topic").value.trim(),
+            mins: Math.round(hrs * 60),
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          document.getElementById("manual-form").reset();
+          closeModal("manual-modal");
+          saveLocal(true); renderDaily(); showToast("Added " + hrs + " hrs!");
+        });
+
+        document.getElementById("slot-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const day = ensureDay(selectedDate);
+          day.slots.push({
+            id: "sl_" + Date.now(),
+            start: document.getElementById("sl-start").value,
+            end: document.getElementById("sl-end").value,
+            subject: document.getElementById("sl-subject").value,
+            topic: document.getElementById("sl-topic").value.trim(),
+            status: "Pending"
+          });
+          document.getElementById("slot-form").reset();
+          closeModal("slot-modal");
+          saveLocal(true); renderDaily(); showToast("Time slot added!");
+        });
+
+        document.getElementById("audit-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const day = ensureDay(selectedDate);
+          day.audit.summary = document.getElementById("aud-summary").value.trim();
+          day.audit.milestones = document.getElementById("aud-milestones").value.trim();
+          day.audit.gaps = document.getElementById("aud-gaps").value.trim();
+          saveLocal(true); showToast("Nightly audit saved!");
+        });
+
+        document.getElementById("soc-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const id = document.getElementById("sf-id").value;
+          const existing = id ? state.sociology.find(function (x) { return x.id === id; }) : null;
+          const rec = {
+            id: id || ("s_" + Date.now()),
+            name: document.getElementById("sf-name").value.trim(),
+            paper: document.getElementById("sf-paper").value,
+            unit: document.getElementById("sf-unit").value.trim(),
+            books: document.getElementById("sf-books").value.trim(),
+            concepts: document.getElementById("sf-concepts").value.trim(),
+            quote: document.getElementById("sf-quote").value.trim(),
+            criticisms: document.getElementById("sf-crit").value.trim(),
+            interlinkage: document.getElementById("sf-link").value.trim(),
+            example: document.getElementById("sf-example").value.trim(),
+            reviews: existing ? existing.reviews : 0,
+            nextReview: existing ? existing.nextReview : 0,
+            mastery: existing ? existing.mastery : "New"
+          };
+          if (id) {
+            const idx = state.sociology.findIndex(function (x) { return x.id === id; });
+            if (idx >= 0) state.sociology[idx] = rec;
+          } else {
+            state.sociology.unshift(rec); expandedSoc[rec.id] = true;
+          }
+          saveLocal(true); closeModal("soc-modal"); renderSociology(); showToast("Thinker saved!");
+        });
+
+        document.getElementById("va-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const id = document.getElementById("vf-id").value;
+          const existing = id ? state.valueAdd.find(function (x) { return x.id === id; }) : null;
+          const rec = {
+            id: id || ("v_" + Date.now()),
+            paper: document.getElementById("vf-paper").value,
+            category: document.getElementById("vf-cat").value,
+            title: document.getElementById("vf-title").value.trim(),
+            content: document.getElementById("vf-content").value.trim(),
+            whereToUse: document.getElementById("vf-use").value.trim(),
+            reviews: existing ? existing.reviews : 0,
+            nextReview: existing ? existing.nextReview : 0,
+            mastery: existing ? existing.mastery : "New"
+          };
+          if (id) {
+            const idx = state.valueAdd.findIndex(function (x) { return x.id === id; });
+            if (idx >= 0) state.valueAdd[idx] = rec;
+          } else {
+            state.valueAdd.unshift(rec);
+          }
+          saveLocal(true); closeModal("va-modal"); renderValueAdd(); showToast("Snippet saved!");
+        });
+
+        document.getElementById("drill-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const mins = Number(document.getElementById("df-mins").value) || 7;
+          const type = document.getElementById("df-type").value;
+          const paper = document.getElementById("df-paper").value;
+          const topic = document.getElementById("df-topic").value.trim();
+          const targetMap = { "10M (150w)": 7, "15M (250w)": 11, "20M / Case": 15, "Essay": 90 };
+          const onTime = mins <= (targetMap[type] || 15);
+          const today = dateISO(0);
+
+          state.drills.unshift({
+            id: "dr_" + Date.now(), date: today, paper: paper, type: type, topic: topic,
+            mins: mins, onTime: onTime,
+            score: document.getElementById("df-score").value.trim(),
+            notes: document.getElementById("df-notes").value.trim()
+          });
+
+          if (document.getElementById("df-add-hours").checked) {
+            const day = ensureDay(today);
+            day.sessions.unshift({
+              id: "sess_dr_" + Date.now(), subject: "Answer Writing",
+              topic: "[" + paper + " " + type + "] " + topic, mins: Math.round(mins),
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+          }
+
+          document.getElementById("drill-form").reset();
+          document.getElementById("df-add-hours").checked = true;
+          saveLocal(true); renderDrills(); showToast("Answer drill logged!");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
